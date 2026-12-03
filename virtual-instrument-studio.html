@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101629">
+<title>악기 놀이터 · 가상 악기 스튜디오</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1120;--panel:#151f35;--panel2:#1e2b46;--line:#344761;--text:#f2f6ff;--muted:#a4b3c9;--mint:#79e4ca;--violet:#aa98ff;--gold:#f4d37a}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:20px;background:radial-gradient(ellipse at 50% -15%,#35466c 0%,#1a2942 40%,var(--bg) 84%);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;justify-content:center}
+main{width:min(920px,100%);padding-bottom:24px}
+header{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+h1{font-size:clamp(27px,5vw,40px);letter-spacing:-1.3px;margin:0}
+.subtitle{color:var(--muted);font-size:13px;margin-top:4px}
+.pill{border:1px solid #4b5c7d;background:#202e4b;padding:7px 11px;border-radius:999px;color:#dce7ff;font-size:11px;font-weight:800}
+.studio{border:1px solid #354965;border-radius:20px;background:#111a2e;padding:16px;box-shadow:0 22px 65px #0008}
+.toolbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:3px 2px 15px;border-bottom:1px solid #2c3b56}
+.control{display:flex;align-items:center;gap:8px;color:#c8d4e8;font-size:12px}
+.control input[type=range]{width:100px;accent-color:var(--mint)}
+.control output{min-width:35px;color:#fff;font-weight:800}
+.toolbar button,.secondary{border:1px solid #3b4e6c;background:#24334f;color:#eef4ff;border-radius:10px;padding:8px 12px;font:inherit;font-size:12px;font-weight:750;cursor:pointer}
+.toolbar button.on{background:#225244;border-color:#61c9ac;color:#dffff5}
+.tabs{display:flex;gap:8px;margin:15px 0}
+.tab{flex:1;border:1px solid #344864;background:#1b2943;color:#bdcbe0;border-radius:12px;padding:12px 9px;font:inherit;font-weight:800;cursor:pointer}
+.tab.active{background:#294159;border-color:var(--mint);color:#e2fff7;box-shadow:inset 0 0 0 1px #79e4ca33}
+.instrument{display:none}.instrument.active{display:block}
+.instrument-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.instrument-head h2{font-size:18px;margin:0}
+.instrument-head p{font-size:12px;color:var(--muted);margin:4px 0 0}
+.small-tag{font-size:11px;color:#becbe0;background:#202d49;border-radius:8px;padding:6px 9px}
+.piano-shell{padding:14px;background:linear-gradient(145deg,#1b2b45,#142036);border:1px solid #344963;border-radius:15px;overflow:hidden}
+.piano-keys{display:flex;position:relative;height:210px;user-select:none;touch-action:pan-y}
+.key{position:relative;cursor:pointer;touch-action:manipulation;user-select:none}
+.white-key{flex:1;min-width:0;height:100%;border:1px solid #aeb9c8;border-radius:0 0 8px 8px;background:linear-gradient(180deg,#fff,#dce4ed);color:#243044;display:flex;align-items:flex-end;justify-content:center;padding-bottom:10px;font-size:10px;font-weight:800;box-shadow:inset 0 -5px 0 #b8c3cf}
+.white-key.active{background:linear-gradient(180deg,#c7fff0,#79d9c1);box-shadow:inset 0 -5px 0 #54ae98}
+.black-key{position:absolute;z-index:2;top:0;width:4.15%;height:61%;border:1px solid #090e18;border-radius:0 0 6px 6px;background:linear-gradient(180deg,#38445a,#090f1b 78%);color:#dce7f7;display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;font-size:9px;font-weight:800;box-shadow:0 5px 7px #0008;transform:translateX(-50%)}
+.black-key.active{background:linear-gradient(180deg,#8d7af3,#42378c)}
+.piano-foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:11px;margin-top:10px}
+.octave{display:flex;align-items:center;gap:8px}
+.octave button{background:#2a3957;border:1px solid #435574;color:white;border-radius:8px;padding:4px 10px;cursor:pointer}
+.guitar-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.chord{min-height:105px;border:1px solid #3a4e6c;border-radius:13px;background:linear-gradient(145deg,#273957,#1b2943);color:white;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer;touch-action:manipulation}
+.chord strong{font-size:25px;color:#f2d98b}.chord span{font-size:11px;color:#b5c7df}
+.chord.active{border-color:var(--gold);background:#4b4028}
+.drum-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.pad{aspect-ratio:1;border:1px solid #405374;border-radius:15px;background:linear-gradient(145deg,#2b3d5d,#1a2842);color:white;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;cursor:pointer;touch-action:manipulation;box-shadow:inset 0 -4px 0 #0c1426}
+.pad .emoji{font-size:clamp(24px,5vw,36px)}.pad strong{font-size:12px}.pad span{color:#aebfd8;font-size:10px}
+.pad.active{transform:scale(.97);background:#3d496e;border-color:#a99aff}
+.record-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid #2c3b56;padding-top:14px;margin-top:17px}
+.record-actions{display:flex;gap:8px;flex-wrap:wrap}
+.action{border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:800;cursor:pointer}
+.record{background:#693849;color:#fff0f3}.record.recording{background:#d44c65;box-shadow:0 0 0 4px #d44c6530}
+.play{background:var(--mint);color:#0b2620}.clear{background:#293956;color:#e4ecfb}
+.record-status{font-size:12px;color:var(--muted)}.record-status strong{color:#fff}
+.tip{margin-top:14px;font-size:11px;line-height:1.6;color:#93a4bf}
+@media(max-width:640px){
+ body{padding:11px}
+ .studio{padding:11px;border-radius:16px}
+ .toolbar{gap:10px}.control input[type=range]{width:80px}
+ .piano-keys{height:170px}
+ .guitar-grid,.drum-grid{gap:7px}
+ .chord{min-height:88px}.chord strong{font-size:22px}
+ .pad{border-radius:12px}.pad .emoji{font-size:28px}
+ .record-row{align-items:flex-start}
+}
+@media(max-width:390px){.piano-keys{height:145px}.white-key{font-size:8px}.black-key{font-size:8px}.tab{font-size:12px;padding:10px 5px}.toolbar{gap:8px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div><h1>🎹 악기 놀이터</h1><div class="subtitle">피아노 · 기타 · 드럼을 브라우저에서 직접 연주해 보세요.</div></div>
+ <span class="pill">VIRTUAL MUSIC STUDIO</span>
+</header>
+<section class="studio">
+ <div class="toolbar">
+  <label class="control">🔊 음량 <input id="volume" type="range" min="0" max="100" value="65"><output id="volumeValue">65%</output></label>
+  <label class="control">🥁 템포 <input id="tempo" type="range" min="50" max="180" value="100"><output id="tempoValue">100 BPM</output></label>
+  <button id="metro">메트로놈 꺼짐</button>
+ </div>
+ <nav class="tabs" aria-label="악기 선택">
+  <button class="tab active" data-tab="piano">🎹 피아노</button>
+  <button class="tab" data-tab="guitar">🎸 기타</button>
+  <button class="tab" data-tab="drums">🥁 드럼</button>
+ </nav>
+ <section class="instrument active" id="piano">
+  <div class="instrument-head"><div><h2>피아노</h2><p>건반을 누르거나 PC 키보드로 연주하세요.</p></div><span class="small-tag">2옥타브 · C부터</span></div>
+  <div class="piano-shell">
+   <div class="piano-keys" id="pianoKeys"></div>
+   <div class="piano-foot"><span>흰 건반: A S D F G H J K L ; ' Z X C</span><span>검은 건반: W E T Y U O P 2 3 5</span>
+    <div class="octave"><span>옥타브</span><button id="octaveDown">−</button><strong id="octaveLabel">4–5</strong><button id="octaveUp">+</button></div>
+   </div>
+  </div>
+ </section>
+ <section class="instrument" id="guitar">
+  <div class="instrument-head"><div><h2>기타 코드</h2><p>코드를 누르면 기타 스트로크 소리가 재생됩니다.</p></div><span class="small-tag">기본 코드 8개</span></div>
+  <div class="guitar-grid" id="chords">
+   <button class="chord" data-chord="C"><strong>C</strong><span>도 메이저</span></button>
+   <button class="chord" data-chord="G"><strong>G</strong><span>솔 메이저</span></button>
+   <button class="chord" data-chord="Am"><strong>Am</strong><span>라 마이너</span></button>
+   <button class="chord" data-chord="F"><strong>F</strong><span>파 메이저</span></button>
+   <button class="chord" data-chord="D"><strong>D</strong><span>레 메이저</span></button>
+   <button class="chord" data-chord="Em"><strong>Em</strong><span>미 마이너</span></button>
+   <button class="chord" data-chord="A"><strong>A</strong><span>라 메이저</span></button>
+   <button class="chord" data-chord="E"><strong>E</strong><span>미 메이저</span></button>
+  </div>
+  <div class="piano-foot"><span>PC 키보드: 1–8 숫자로 코드 연주</span><span>코드를 눌러 화음을 들어보세요.</span></div>
+ </section>
+ <section class="instrument" id="drums">
+  <div class="instrument-head"><div><h2>드럼 패드</h2><p>패드를 눌러 리듬을 만들어 보세요.</p></div><span class="small-tag">8가지 타악기</span></div>
+  <div class="drum-grid" id="drumPads">
+   <button class="pad" data-drum="kick"><span class="emoji">🥁</span><strong>킥</strong><span>Q</span></button>
+   <button class="pad" data-drum="snare"><span class="emoji">🪘</span><strong>스네어</strong><span>W</span></button>
+   <button class="pad" data-drum="hat"><span class="emoji">🔔</span><strong>하이햇</strong><span>E</span></button>
+   <button class="pad" data-drum="openhat"><span class="emoji">✨</span><strong>오픈 햇</strong><span>R</span></button>
+   <button class="pad" data-drum="clap"><span class="emoji">👏</span><strong>클랩</strong><span>A</span></button>
+   <button class="pad" data-drum="tom"><span class="emoji">🪘</span><strong>로우 탐</strong><span>S</span></button>
+   <button class="pad" data-drum="crash"><span class="emoji">💥</span><strong>크래시</strong><span>D</span></button>
+   <button class="pad" data-drum="cowbell"><span class="emoji">🔔</span><strong>카우벨</strong><span>F</span></button>
+  </div>
+ </section>
+ <div class="record-row">
+  <div class="record-status" id="recordStatus">녹음된 연주 없음 · <strong>녹음</strong>을 눌러 시작하세요.</div>
+  <div class="record-actions">
+   <button class="action record" id="recordBtn">● 녹음</button>
+   <button class="action play" id="playBtn" disabled>▶ 재생</button>
+   <button class="action clear" id="clearBtn" disabled>지우기</button>
+  </div>
+ </div>
+ <div class="tip">소리는 기기에서 실시간으로 합성되며 별도의 음원 파일을 재생하지 않습니다. 첫 연주 버튼을 누르면 브라우저 오디오가 활성화됩니다. 녹음은 현재 페이지 안에서만 보관되며 새로고침하면 사라집니다.</div>
+</section>
+</main>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const AudioCtx=window.AudioContext||window.webkitAudioContext;
+let audio=null,master=null,volume=.65;
+let octave=4,activeTab='piano',recording=false,recordStart=0,events=[],playingBack=false,playTimers=[],metroTimer=null;
+const keyToMidi={};
+const whiteKeys=['a','s','d','f','g','h','j','k','l',';',"'",'z','x','c'];
+const blackKeys=['w','e','t','y','u','o','p','2','3','5'];
+const blackSemitones=[1,3,6,8,10,13,15,18,20,22];
+const noteNames=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+const chordNotes={
+ C:[48,52,55,60],G:[43,47,50,55],Am:[45,48,52,57],F:[41,45,48,53],
+ D:[50,54,57,62],Em:[40,43,47,52],A:[45,49,52,57],E:[40,44,47,52]
+};
+const chordKeys=['C','G','Am','F','D','Em','A','E'];
+const drumKeys={q:'kick',w:'snare',e:'hat',r:'openhat',a:'clap',s:'tom',d:'crash',f:'cowbell'};
+const held=new Set();
+function ensureAudio(){
+ if(!AudioCtx)return null;
+ if(!audio){audio=new AudioCtx();master=audio.createGain();master.gain.value=volume;master.connect(audio.destination)}
+ if(audio.state==='suspended')audio.resume();
+ return audio;
+}
+function midiFreq(midi){return 440*Math.pow(2,(midi-69)/12)}
+function noteName(midi){return noteNames[midi%12]+(Math.floor(midi/12)-1)}
+function recordEvent(event){if(recording&&!playingBack){event.time=performance.now()-recordStart;events.push(event);updateRecordUI()}}
+function envelope(gain,start,peak,attack,decay,endTime){
+ gain.gain.setValueAtTime(.0001,start);
+ gain.gain.exponentialRampToValueAtTime(Math.max(.0002,peak),start+attack);
+ gain.gain.exponentialRampToValueAtTime(.0001,start+decay);
+}
+function pianoSound(midi,at){
+ const ac=ensureAudio();if(!ac)return;
+ const t=at===undefined?ac.currentTime:at,f=midiFreq(midi);
+ const out=ac.createGain();out.gain.value=.75;out.connect(master);
+ const osc=ac.createOscillator(),harm=ac.createOscillator(),g1=ac.createGain(),g2=ac.createGain();
+ osc.type='triangle';osc.frequency.setValueAtTime(f,t);
+ harm.type='sine';harm.frequency.setValueAtTime(f*2.003,t);
+ g1.gain.value=.8;g2.gain.value=.16;
+ osc.connect(g1);harm.connect(g2);g1.connect(out);g2.connect(out);
+ const env=ac.createGain();env.gain.setValueAtTime(.0001,t);env.gain.exponentialRampToValueAtTime(.42,t+.008);env.gain.exponentialRampToValueAtTime(.0001,t+1.35);out.gain.value=1;env.connect(master);
+ // Keep the timbre clear by slightly blending the partials with the main output.
+ osc.connect(env);harm.connect(env);
+ osc.start(t);harm.start(t);osc.stop(t+1.4);harm.stop(t+1.4);
+}
+function guitarNote(midi,at){
+ const ac=ensureAudio();if(!ac)return;
+ const t=at===undefined?ac.currentTime:at,f=midiFreq(midi);
+ const osc=ac.createOscillator(),filter=ac.createBiquadFilter(),gain=ac.createGain();
+ osc.type='sawtooth';osc.frequency.setValueAtTime(f,t);
+ filter.type='lowpass';filter.frequency.setValueAtTime(Math.min(4200,f*8),t);filter.frequency.exponentialRampToValueAtTime(Math.max(500,f*2),t+.45);
+ gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(.22,t+.006);gain.gain.exponentialRampToValueAtTime(.0001,t+.85);
+ osc.connect(filter);filter.connect(gain);gain.connect(master);osc.start(t);osc.stop(t+.9);
+}
+function playPiano(midi,shouldRecord=true){
+ ensureAudio();pianoSound(midi);flashKey(midi);
+ if(shouldRecord)recordEvent({type:'note',midi});
+}
+function playChord(name,shouldRecord=true){
+ ensureAudio();const ac=audio,t=ac.currentTime,notes=chordNotes[name];if(!notes)return;
+ notes.forEach((m,i)=>guitarNote(m,t+i*.035));
+ const btn=document.querySelector('[data-chord="'+name+'"]');if(btn){btn.classList.add('active');setTimeout(()=>btn.classList.remove('active'),240)}
+ if(shouldRecord)recordEvent({type:'chord',name});
+}
+function noiseBuffer(duration){
+ const ac=ensureAudio();const size=Math.max(1,Math.floor(ac.sampleRate*duration));
+ const buffer=ac.createBuffer(1,size,ac.sampleRate),data=buffer.getChannelData(0);
+ for(let i=0;i<size;i++)data[i]=Math.random()*2-1;
+ return buffer;
+}
+function noiseHit(duration,frequency,peak,filterType='highpass'){
+ const ac=ensureAudio(),src=ac.createBufferSource(),filter=ac.createBiquadFilter(),gain=ac.createGain(),t=ac.currentTime;
+ src.buffer=noiseBuffer(duration);filter.type=filterType;filter.frequency.value=frequency;filter.Q.value=.7;
+ gain.gain.setValueAtTime(peak,t);gain.gain.exponentialRampToValueAtTime(.0001,t+duration);
+ src.connect(filter);filter.connect(gain);gain.connect(master);src.start(t);src.stop(t+duration);
+}
+function playDrum(name,shouldRecord=true){
+ const ac=ensureAudio();if(!ac)return;const t=ac.currentTime;
+ if(name==='kick'||name==='tom'){
+  const osc=ac.createOscillator(),gain=ac.createGain();osc.type='sine';
+  const start=name==='kick'?150:190,end=name==='kick'?42:80,duration=name==='kick'?.42:.28;
+  osc.frequency.setValueAtTime(start,t);osc.frequency.exponentialRampToValueAtTime(end,t+duration);
+  gain.gain.setValueAtTime(name==='kick'?.9:.5,t);gain.gain.exponentialRampToValueAtTime(.0001,t+duration);
+  osc.connect(gain);gain.connect(master);osc.start(t);osc.stop(t+duration);
+  if(name==='kick')noiseHit(.025,1800,.05,'highpass');
+ }else if(name==='snare'){
+  noiseHit(.22,1100,.43,'highpass');
+  const osc=ac.createOscillator(),g=ac.createGain();osc.type='triangle';osc.frequency.value=185;g.gain.setValueAtTime(.22,t);g.gain.exponentialRampToValueAtTime(.0001,t+.12);osc.connect(g);g.connect(master);osc.start(t);osc.stop(t+.13);
+ }else if(name==='hat'||name==='openhat'||name==='crash'){
+  const duration=name==='hat'?.075:name==='openhat'?.42:1.5;
+  noiseHit(duration,name==='crash'?3000:6500,name==='crash'?.27:.24,'highpass');
+ }else if(name==='clap'){
+  for(let i=0;i<3;i++)setTimeout(()=>noiseHit(.055,1200,.23,'highpass'),i*24);
+ }else if(name==='cowbell'){
+  [540,800].forEach(f=>{const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(.09,t);g.gain.exponentialRampToValueAtTime(.0001,t+.19);o.connect(g);g.connect(master);o.start(t);o.stop(t+.2)});
+ }
+ const btn=document.querySelector('[data-drum="'+name+'"]');if(btn){btn.classList.add('active');setTimeout(()=>btn.classList.remove('active'),110)}
+ if(shouldRecord)recordEvent({type:'drum',name});
+}
+function flashKey(midi){
+ const key=document.querySelector('[data-midi="'+midi+'"]');if(!key)return;
+ key.classList.add('active');setTimeout(()=>key.classList.remove('active'),180);
+}
+function buildPiano(){
+ const root=$('pianoKeys');root.innerHTML='';
+ for(let i=0;i<24;i++){
+  const midi=60+(octave-4)*12+i;
+  if(!blackSemitones.includes(i)){
+   const b=document.createElement('button');b.className='key white-key';b.type='button';b.dataset.midi=midi;
+   const mapIndex=whiteKeys.length>0?whiteKeys.indexOf(whiteKeys[(i-(Math.floor(i/12))*5+14)%14]):0;
+   const whiteIndex=[0,2,4,5,7,9,11][i%12]+Math.floor(i/12)*7;
+   const keyChar=whiteKeys[whiteIndex]||'';
+   b.innerHTML='<span>'+noteName(midi)+'</span><span style="font-size:9px;opacity:.55">'+(keyChar===';'?' ; ':keyChar)+'</span>';
+   b.addEventListener('pointerdown',e=>{e.preventDefault();playPiano(midi)});
+   root.appendChild(b);
+  }
+ }
+ const whites=root.querySelectorAll('.white-key');whites.forEach(b=>{b.style.flex='1'});
+ // Overlay black keys at the boundaries between white keys.
+ for(const semi of blackSemitones){
+  const midi=60+(octave-4)*12+semi;
+  const black=document.createElement('button');black.type='button';black.className='key black-key';black.dataset.midi=midi;
+  const whiteBefore=[1,2,4,5,6,8,9,11,12,13][blackSemitones.indexOf(semi)];
+  black.style.left=(whiteBefore/14*100)+'%';
+  black.textContent=noteName(midi);
+  black.addEventListener('pointerdown',e=>{e.preventDefault();playPiano(midi)});
+  root.appendChild(black);
+ }
+}
+function setTab(tab){
+ activeTab=tab;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+ document.querySelectorAll('.instrument').forEach(el=>el.classList.toggle('active',el.id===tab));
+}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));
+$('volume').addEventListener('input',e=>{volume=Number(e.target.value)/100;$('volumeValue').textContent=e.target.value+'%';if(master)master.gain.setTargetAtTime(volume,audio.currentTime,.02)});
+$('tempo').addEventListener('input',e=>$('tempoValue').textContent=e.target.value+' BPM');
+$('octaveDown').addEventListener('click',()=>{octave=Math.max(2,octave-1);$('octaveLabel').textContent=octave+'–'+(octave+1);buildPiano()});
+$('octaveUp').addEventListener('click',()=>{octave=Math.min(6,octave+1);$('octaveLabel').textContent=octave+'–'+(octave+1);buildPiano()});
+document.querySelectorAll('[data-chord]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();playChord(b.dataset.chord)}));
+document.querySelectorAll('[data-drum]').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();playDrum(b.dataset.drum)}));
+function playClick(accent=false){
+ const ac=ensureAudio(),o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='sine';o.frequency.value=accent?1200:800;
+ g.gain.setValueAtTime(.22,t);g.gain.exponentialRampToValueAtTime(.0001,t+.045);o.connect(g);g.connect(master);o.start(t);o.stop(t+.05);
+}
+$('metro').addEventListener('click',()=>{
+ if(metroTimer){clearInterval(metroTimer);metroTimer=null;$('metro').textContent='메트로놈 꺼짐';$('metro').classList.remove('on');return}
+ ensureAudio();playClick(true);
+ let beat=0;const interval=60000/Number($('tempo').value);
+ metroTimer=setInterval(()=>{playClick(beat%4===0);beat++},interval);
+ $('metro').textContent='메트로놈 켜짐';$('metro').classList.add('on');
+});
+function updateRecordUI(){
+ $('playBtn').disabled=events.length===0||recording||playingBack;
+ $('clearBtn').disabled=events.length===0||recording||playingBack;
+ if(recording){$('recordStatus').innerHTML='🔴 녹음 중 · <strong>'+events.length+'개 이벤트</strong>'}
+ else if(playingBack){$('recordStatus').innerHTML='▶ 재생 중 · <strong>'+events.length+'개 이벤트</strong>'}
+ else if(events.length){$('recordStatus').innerHTML='저장된 연주 · <strong>'+events.length+'개 이벤트</strong>'}
+ else{$('recordStatus').innerHTML='녹음된 연주 없음 · <strong>녹음</strong>을 눌러 시작하세요.'}
+}
+$('recordBtn').addEventListener('click',()=>{
+ ensureAudio();
+ if(!recording){if(playingBack)stopPlayback();events=[];recording=true;recordStart=performance.now();$('recordBtn').textContent='■ 녹음 끝내기';$('recordBtn').classList.add('recording')}
+ else{recording=false;$('recordBtn').textContent='● 녹음';$('recordBtn').classList.remove('recording')}
+ updateRecordUI();
+});
+function stopPlayback(){
+ playTimers.forEach(clearTimeout);playTimers=[];playingBack=false;updateRecordUI();$('playBtn').textContent='▶ 재생';
+}
+$('playBtn').addEventListener('click',()=>{
+ if(!events.length||recording)return;
+ ensureAudio();stopPlayback();playingBack=true;$('playBtn').textContent='■ 정지';updateRecordUI();
+ const snapshot=events.slice();
+ snapshot.forEach(ev=>{
+  const timer=setTimeout(()=>{
+   if(!playingBack)return;
+   if(ev.type==='note')playPiano(ev.midi,false);
+   else if(ev.type==='chord')playChord(ev.name,false);
+   else if(ev.type==='drum')playDrum(ev.name,false);
+  },ev.time);
+  playTimers.push(timer);
+ });
+ const end=snapshot[snapshot.length-1].time+900;
+ playTimers.push(setTimeout(stopPlayback,end));
+});
+$('clearBtn').addEventListener('click',()=>{stopPlayback();events=[];updateRecordUI()});
+function keyDown(e){
+ if(e.repeat)return;
+ const tag=e.target&&e.target.tagName;if(tag==='INPUT'||tag==='TEXTAREA')return;
+ const key=e.key.toLowerCase();
+ if(activeTab==='piano'){
+  const whiteIndex=whiteKeys.indexOf(key);
+  if(whiteIndex>=0){e.preventDefault();const midi=60+(octave-4)*12+[0,2,4,5,7,9,11,12,14,16,17,19,21,23][whiteIndex];if(!held.has(key)){held.add(key);playPiano(midi)}return}
+  const blackIndex=blackKeys.indexOf(key);
+  if(blackIndex>=0){e.preventDefault();const midi=60+(octave-4)*12+blackSemitones[blackIndex];if(!held.has(key)){held.add(key);playPiano(midi)}return}
+ }else if(activeTab==='guitar'){
+  const num=Number(key);if(num>=1&&num<=8){if(!held.has(key)){held.add(key);playChord(chordKeys[num-1])}return}
+ }else if(activeTab==='drums'&&drumKeys[key]){
+  if(!held.has(key)){held.add(key);playDrum(drumKeys[key])}
+ }
+}
+function keyUp(e){held.delete(e.key.toLowerCase())}
+document.addEventListener('keydown',keyDown);document.addEventListener('keyup',keyUp);
+buildPiano();updateRecordUI();
+})();
+</script>
+</body>
+</html>
