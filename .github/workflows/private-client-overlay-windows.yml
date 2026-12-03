@@ -1,0 +1,42 @@
+name: Build Private Client Overlay (Windows)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "private-client-desktop/**"
+      - ".github/workflows/private-client-overlay-windows.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Publish self-contained Windows x64 app
+        shell: pwsh
+        run: |
+          dotnet publish .\private-client-desktop\PrivateClientOverlay.csproj -c Release -r win-x64 --self-contained true /p:PublishSingleFile=true /p:IncludeNativeLibrariesForSelfExtract=true -o .\publish
+
+      - name: Package app
+        shell: pwsh
+        run: |
+          Compress-Archive -Path .\publish\* -DestinationPath .\PrivateClientOverlay-win-x64.zip -Force
+
+      - name: Upload Windows app
+        uses: actions/upload-artifact@v4
+        with:
+          name: PrivateClientOverlay-win-x64
+          path: .\PrivateClientOverlay-win-x64.zip
+          if-no-files-found: error
+          retention-days: 30
