@@ -87,13 +87,13 @@ public sealed class ChessPosition
             return false;
 
         string normalized = uci.Trim().ToLowerInvariant();
-        ChessMove? requested = LegalMoves().FirstOrDefault(m =>
-            string.Equals(m.ToUci(), normalized, StringComparison.OrdinalIgnoreCase));
+        List<ChessMove> matches = LegalMoves().Where(m =>
+            string.Equals(m.ToUci(), normalized, StringComparison.OrdinalIgnoreCase)).ToList();
 
-        if (requested is null)
+        if (matches.Count == 0)
             return false;
 
-        ApplyUnchecked(requested.Value);
+        ApplyUnchecked(matches[0]);
         repetitionKeys.Add(PositionKey());
         return true;
     }
@@ -204,7 +204,6 @@ public sealed class ChessPosition
                     int forward = nextRank * 8 + file;
                     if (board[forward] == '\0')
                     {
-                        AddPawnMove(from, forward, promotionRank, white, outMoves: null);
                         foreach (ChessMove move in PawnMoves(from, forward, promotionRank, white))
                             yield return move;
 
@@ -301,11 +300,6 @@ public sealed class ChessPosition
                 break;
             }
         }
-    }
-
-    private static void AddPawnMove(int from, int to, int promotionRank, bool white, List<ChessMove>? outMoves)
-    {
-        // Kept for readability; move emission is performed by PawnMoves below.
     }
 
     private static IEnumerable<ChessMove> PawnMoves(int from, int to, int promotionRank, bool white)
