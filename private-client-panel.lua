@@ -38,11 +38,19 @@ if currentCamera then
     originalFov = currentCamera.FieldOfView
 end
 
-local state = {
+-- Settings exported from Private Client Companion can be pasted here.
+local DEFAULT_CONFIG = {
     aura = false,
     crosshair = false,
-    themeIndex = 1,
-    fov = originalFov,
+    fov = 70,
+    themeIndex = 1, -- 1=기본, 2=선명, 3=따뜻함, 4=차가움
+}
+
+local state = {
+    aura = DEFAULT_CONFIG.aura == true,
+    crosshair = DEFAULT_CONFIG.crosshair == true,
+    themeIndex = math.clamp(tonumber(DEFAULT_CONFIG.themeIndex) or 1, 1, 4),
+    fov = math.clamp(tonumber(DEFAULT_CONFIG.fov) or originalFov, 60, 100),
 }
 
 local themes = {
