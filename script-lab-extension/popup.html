@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Script Lab</title>
+  <link rel="stylesheet" href="popup.css">
+  <script src="popup.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <div class="brand"><span class="logo">⚡</span><h1>Script Lab</h1></div>
+        <p>내 JavaScript를 격리된 공간에서 실행하기</p>
+      </div>
+      <span class="safe-badge">SANDBOX</span>
+    </header>
+
+    <section class="editor-card">
+      <div class="section-head">
+        <label for="code">JavaScript 코드</label>
+        <select id="examples" aria-label="예제 불러오기">
+          <option value="">예제 선택</option>
+          <option value="hello">Hello World</option>
+          <option value="math">계산하기</option>
+          <option value="loop">반복문</option>
+          <option value="array">배열과 객체</option>
+          <option value="async">비동기 코드</option>
+        </select>
+      </div>
+      <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="JavaScript 편집기">// 여기에 JavaScript 코드를 입력하세요.
+console.log("안녕하세요, Script Lab!");
+const a = 12;
+const b = 30;
+console.log("합계:", a + b);</textarea>
+      <div class="editor-foot">
+        <span>Ctrl + Enter 로 실행</span>
+        <span id="charCount">0 글자</span>
+      </div>
+      <div class="buttons">
+        <button id="run" class="run">▶ 실행</button>
+        <button id="stop" class="stop" disabled>■ 중지</button>
+        <button id="clear" class="quiet">출력 지우기</button>
+      </div>
+    </section>
+
+    <section class="output-card">
+      <div class="section-head">
+        <strong>실행 결과</strong>
+        <span id="status" class="status idle">대기 중</span>
+      </div>
+      <div id="output" class="output" role="log" aria-live="polite">
+        <div class="placeholder">실행 버튼을 누르면 console.log 결과가 여기에 표시됩니다.</div>
+      </div>
+    </section>
+
+    <footer>
+      <strong>안전한 실행 환경</strong>
+      <p>코드는 웹페이지나 Roblox에 주입되지 않습니다. DOM·확장 프로그램 API·네트워크 접근이 차단된 Worker에서 실행되며, 실행 시간은 최대 2.5초입니다.</p>
+    </footer>
+  </main>
+
+  <iframe id="runner" src="sandbox.html" title="격리된 JavaScript 실행기" tabindex="-1" aria-hidden="true"></iframe>
+</body>
+</html>
