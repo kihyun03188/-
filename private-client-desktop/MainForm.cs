@@ -41,6 +41,8 @@ public sealed class MainForm : Form
     private readonly System.Windows.Forms.Timer countdownTimer = new();
     private readonly StudioBridgeServer bridgeServer = new();
     private BridgeForm? bridgeWindow;
+    private readonly StudioBridgeServer bridgeServer = new();
+    private BridgeForm? bridgeWindow;
 
     private Label timerDisplay = new();
     private Label timerHint = new();
@@ -82,6 +84,7 @@ public sealed class MainForm : Form
         InitTray();
         InitTimers();
         ApplySettingsToControls();
+        bridgeServer.Start();
         bridgeServer.Start();
 
         Shown += (_, _) =>
@@ -657,6 +660,8 @@ public sealed class MainForm : Form
         var menu = new ContextMenuStrip();
         menu.Items.Add("Roblox Studio 실시간 연결", null, (_, _) => OpenBridgeWindow());
         menu.Items.Add(new ToolStripSeparator());
+        menu.Items.Add("Roblox Studio 실시간 연결", null, (_, _) => OpenBridgeWindow());
+        menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add("패널 열기 / 숨기기 (F8)", null, (_, _) => ToggleVisibility());
         menu.Items.Add("종료", null, (_, _) => ExitApp());
 
@@ -665,6 +670,18 @@ public sealed class MainForm : Form
         trayIcon.ContextMenuStrip = menu;
         trayIcon.Visible = true;
         trayIcon.DoubleClick += (_, _) => ShowOverlay();
+    }
+
+    private void OpenBridgeWindow()
+    {
+        if (bridgeWindow is null || bridgeWindow.IsDisposed)
+        {
+            bridgeWindow = new BridgeForm(bridgeServer);
+            bridgeWindow.FormClosed += (_, _) => bridgeWindow = null;
+        }
+        bridgeWindow.Show();
+        bridgeWindow.WindowState = FormWindowState.Normal;
+        bridgeWindow.BringToFront();
     }
 
     private void OpenBridgeWindow()
