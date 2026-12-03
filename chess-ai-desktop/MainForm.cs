@@ -306,6 +306,7 @@ public sealed class MainForm : Form
         selectedSquare = -1;
         selectedMoves.Clear();
         statusMessage = "새 게임을 시작합니다.";
+        SetControlsEnabled(true);
         RefreshBoard();
         UpdateMoveList();
 
@@ -486,7 +487,8 @@ public sealed class MainForm : Form
         if (isBusy || playedMoves.Count == 0)
             return;
 
-        int count = Math.Min(2, playedMoves.Count);
+        int desiredCount = IsHumanTurn() ? 2 : 1;
+        int count = Math.Min(desiredCount, playedMoves.Count);
         playedMoves.RemoveRange(playedMoves.Count - count, count);
         game = new ChessPosition();
         foreach (string move in playedMoves)
