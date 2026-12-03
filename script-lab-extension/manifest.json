@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "Script Lab - Isolated JavaScript Playground",
+  "version": "1.0.0",
+  "description": "사용자 JavaScript를 격리된 Worker에서 실행하는 안전한 코드 실험실",
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Script Lab"
+  },
+  "permissions": [],
+  "host_permissions": [],
+  "sandbox": {
+    "pages": ["sandbox.html"]
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'; connect-src 'none';",
+    "sandbox": "sandbox allow-scripts; default-src 'none'; script-src 'self' blob:; worker-src blob:; connect-src 'none'; object-src 'none'; base-uri 'none';"
+  }
+}
