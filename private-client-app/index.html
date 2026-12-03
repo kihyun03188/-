@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0b1220">
+  <meta name="description" content="Roblox 개인용 화면 설정을 관리하고 LocalScript 설정 코드를 생성하는 동반 앱">
+  <title>Private Client Companion</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./app.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="Private Client 홈">
+        <span class="brand-icon">P</span>
+        <span><b>PRIVATE CLIENT</b><small>COMPANION APP</small></span>
+      </a>
+      <div class="nav-label">WORKSPACE</div>
+      <nav class="nav">
+        <button class="nav-item active" data-view="dashboard"><span>◫</span> 대시보드</button>
+        <button class="nav-item" data-view="settings"><span>⚙</span> 개인 설정</button>
+        <button class="nav-item" data-view="install"><span>⇧</span> 게임에 적용하기</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="connection-card">
+          <span class="dot"></span>
+          <div><b>로컬 설정 모드</b><small>Roblox 연결 없음</small></div>
+        </div>
+        <div class="sidebar-note">개인 화면 설정을 저장하고, 네가 관리하는 게임에 사용할 설정 코드를 만들어 줍니다.</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <div class="eyebrow">PERSONAL CLIENT WORKSPACE</div>
+          <h1 id="pageTitle">대시보드</h1>
+        </div>
+        <div class="top-actions">
+          <span class="local-pill"><span class="dot"></span> 이 기기에 저장됨</span>
+          <button id="installButton" class="install-button" hidden>⇩ 앱 설치</button>
+        </div>
+      </header>
+
+      <section class="view active" id="view-dashboard">
+        <div class="hero">
+          <div class="hero-copy">
+            <div class="hero-kicker">YOUR PERSONAL SETTINGS</div>
+            <h2>내 Roblox 화면을<br><em>내 취향대로.</em></h2>
+            <p>개인 화면 효과를 설정하고 저장해. 네가 만든 Roblox 경험에 적용할 수 있는 LocalScript 설정 코드도 바로 만들 수 있어.</p>
+            <button class="primary" data-go="settings">설정 시작하기 <span>→</span></button>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+            <div class="core">P<span>✦</span></div>
+            <div class="art-tag tag-top">LOCAL ONLY</div>
+            <div class="art-tag tag-bottom">CLIENT SETTINGS</div>
+          </div>
+        </div>
+
+        <div class="section-heading"><div><h2>내 설정 요약</h2><p>현재 저장된 개인 설정이야.</p></div><button class="text-button" data-go="settings">수정하기 →</button></div>
+        <div class="summary-grid">
+          <article class="summary-card"><div class="summary-icon mint">✧</div><div class="summary-label">내 캐릭터 오라</div><strong id="summaryAura">꺼짐</strong><small>본인 캐릭터의 로컬 효과</small></article>
+          <article class="summary-card"><div class="summary-icon purple">⊙</div><div class="summary-label">중앙 조준점</div><strong id="summaryCrosshair">꺼짐</strong><small>본인 화면 중앙 표시</small></article>
+          <article class="summary-card"><div class="summary-icon blue">◉</div><div class="summary-label">카메라 시야각</div><strong id="summaryFov">70°</strong><small>개인 카메라 설정</small></article>
+          <article class="summary-card"><div class="summary-icon gold">◐</div><div class="summary-label">화면 색감</div><strong id="summaryTheme">기본</strong><small>ColorCorrection 프리셋</small></article>
+        </div>
+
+        <div class="notice-card">
+          <div class="notice-icon">ⓘ</div>
+          <div><b>게임과 직접 연결된 상태는 아니야.</b><p>이 앱은 설정을 보관하고 Luau 설정 코드를 생성해. 다른 게임에 자동으로 주입하지 않으며, 네가 관리하는 경험에 LocalScript를 넣어야 적용돼.</p></div>
+        </div>
+      </section>
+
+      <section class="view" id="view-settings">
+        <div class="section-heading page-section"><div><h2>개인 화면 설정</h2><p>변경 사항은 이 기기에 자동 저장돼.</p></div><button id="resetButton" class="secondary">↺ 초기화</button></div>
+        <div class="settings-layout">
+          <div class="settings-column">
+            <article class="setting-card">
+              <div class="card-title"><span class="setting-icon mint">✧</span><div><h3>캐릭터 효과</h3><p>네 캐릭터에만 표시되는 시각 효과</p></div></div>
+              <div class="setting-row"><div><b>내 캐릭터 오라</b><small>캐릭터 외곽에 은은한 빛 표시</small></div><label class="switch"><input type="checkbox" id="auraToggle"><span></span></label></div>
+              <div class="setting-row"><div><b>중앙 조준점</b><small>화면 중앙에 작은 점 표시</small></div><label class="switch"><input type="checkbox" id="crosshairToggle"><span></span></label></div>
+            </article>
+            <article class="setting-card">
+              <div class="card-title"><span class="setting-icon blue">◉</span><div><h3>카메라</h3><p>개인 화면의 시야각 설정</p></div></div>
+              <div class="range-head"><b>시야각 (FOV)</b><strong id="fovValue">70°</strong></div>
+              <input id="fovRange" class="range" type="range" min="60" max="100" step="1" value="70">
+              <div class="range-labels"><span>60° 좁게</span><span>100° 넓게</span></div>
+            </article>
+            <article class="setting-card">
+              <div class="card-title"><span class="setting-icon gold">◐</span><div><h3>화면 색감</h3><p>개인 화면의 컬러 프리셋</p></div></div>
+              <div class="theme-grid">
+                <button class="theme-option selected" data-theme="0"><span class="swatches default"></span><b>기본</b><small>원래 화면</small></button>
+                <button class="theme-option" data-theme="1"><span class="swatches vivid"></span><b>선명</b><small>또렷한 색감</small></button>
+                <button class="theme-option" data-theme="2"><span class="swatches warm"></span><b>따뜻함</b><small>따뜻한 톤</small></button>
+                <button class="theme-option" data-theme="3"><span class="swatches cool"></span><b>차가움</b><small>차가운 톤</small></button>
+              </div>
+            </article>
+          </div>
+          <aside class="preview-column">
+            <div class="preview-card">
+              <div class="preview-top"><span>PREVIEW</span><span class="preview-live">● LOCAL</span></div>
+              <div class="preview-world" id="previewWorld">
+                <div class="preview-sun"></div><div class="preview-mountain m1"></div><div class="preview-mountain m2"></div>
+                <div class="preview-avatar" id="previewAvatar"><span></span></div>
+                <div class="preview-crosshair" id="previewCrosshair"></div>
+                <div class="preview-horizon"></div>
+              </div>
+              <div class="preview-caption"><b>개인 화면 미리보기</b><small>실제 Roblox 화면이 아닌 예시 미리보기야.</small></div>
+            </div>
+            <div class="tip-card"><b>단축키</b><p>네 게임 안에서는 <kbd>Right Shift</kbd> 키로 Private Client 패널을 열고 닫을 수 있어.</p></div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="view" id="view-install">
+        <div class="section-heading page-section"><div><h2>게임에 설정 적용하기</h2><p>설정을 네 Roblox 경험의 LocalScript에 전달하는 과정이야.</p></div></div>
+        <article class="export-card">
+          <div class="export-heading"><div><span class="setting-icon mint">⌘</span><div><h3>Luau 설정 코드</h3><p>현재 앱 설정을 코드로 변환했어.</p></div></div><span class="export-status">READY</span></div>
+          <pre id="luaOutput" class="code-output"></pre>
+          <div class="export-actions"><button id="copyButton" class="primary">▣ 코드 복사</button><button id="downloadButton" class="secondary">↓ .lua 다운로드</button></div>
+          <p class="export-hint" id="copyHint">복사한 설정 블록을 Roblox LocalScript의 DEFAULT_CONFIG 부분에 넣으면 돼.</p>
+        </article>
+        <div class="steps-card">
+          <h3>적용 순서</h3>
+          <ol>
+            <li><b>앱에서 설정</b><span>오라, 조준점, FOV, 색감을 선택해.</span></li>
+            <li><b>설정 코드 복사</b><span>위의 코드 복사 버튼을 눌러.</span></li>
+            <li><b>네 Roblox 경험 열기</b><span>Studio에서 StarterPlayer → StarterPlayerScripts 안의 PrivateClientPanel LocalScript를 열어.</span></li>
+            <li><b>DEFAULT_CONFIG 교체</b><span>기존 설정 테이블을 복사한 코드로 바꿔.</span></li>
+            <li><b>Play로 테스트</b><span>게임을 실행하고 Right Shift로 패널을 열어.</span></li>
+          </ol>
+        </div>
+        <div class="notice-card"><div class="notice-icon">ⓘ</div><div><b>실시간 연동은 지원하지 않아.</b><p>앱에서 바꾼 값이 실행 중인 Roblox 게임에 바로 전송되지는 않아. 설정 코드를 다시 적용하고 게임을 재실행하면 반영돼.</p></div></div>
+      </section>
+
+      <footer class="app-footer"><span>PRIVATE CLIENT COMPANION · v1.0</span><span>설정은 이 브라우저 기기에만 저장돼.</span></footer>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
