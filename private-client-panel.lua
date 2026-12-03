@@ -134,7 +134,7 @@ local panel = make("Frame", {
     Name = "Panel",
     AnchorPoint = Vector2.new(0.5, 0.5),
     Position = UDim2.fromScale(0.5, 0.5),
-    Size = UDim2.fromOffset(340, 365),
+    Size = UDim2.fromOffset(340, 490),
     BackgroundColor3 = Color3.fromRGB(17, 26, 43),
     BorderSizePixel = 0,
 }, screenGui)
