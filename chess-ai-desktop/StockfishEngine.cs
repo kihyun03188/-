@@ -71,7 +71,7 @@ public sealed class StockfishEngine : IDisposable
                 Math.Clamp(moveTimeMs, 120, 5000) + 15000);
 
             string[] parts = best.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-            if (parts.Length < 2 || parts[1] == "(none) ")
+            if (parts.Length < 2 || parts[1] == "(none)")
                 return "";
             return parts[1].Trim();
         }
