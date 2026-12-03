@@ -1,0 +1,74 @@
+name: Build KnightMind Chess (Windows)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "chess-ai-desktop/**"
+      - ".github/workflows/knightmind-chess-windows.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Publish Windows x64 desktop app
+        shell: pwsh
+        run: |
+          dotnet publish .\chess-ai-desktop\ChessAI.Desktop.csproj -c Release -r win-x64 --self-contained true /p:PublishSingleFile=true /p:IncludeNativeLibrariesForSelfExtract=true -o .\publish
+
+      - name: Download official Stockfish 18 Windows engine
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          New-Item -ItemType Directory -Force -Path .\stockfish-download | Out-Null
+          Invoke-WebRequest -Uri "https://github.com/official-stockfish/Stockfish/releases/download/sf_18/stockfish-windows-x86-64.zip" -OutFile .\stockfish-download\stockfish.zip
+          Expand-Archive -Path .\stockfish-download\stockfish.zip -DestinationPath .\stockfish-download\extracted -Force
+          $engine = Get-ChildItem .\stockfish-download\extracted -Filter *.exe -Recurse | Select-Object -First 1
+          if (-not $engine) { throw "Stockfish executable was not found in the official archive." }
+          New-Item -ItemType Directory -Force -Path .\publish\engine | Out-Null
+          Copy-Item $engine.FullName .\publish\engine\stockfish.exe
+          Get-ChildItem .\stockfish-download\extracted -Filter *.nnue -Recurse | ForEach-Object {
+            Copy-Item $_.FullName .\publish\engine\
+          }
+          if (-not (Get-ChildItem .\publish\engine -Filter *.nnue)) {
+            throw "Stockfish NNUE network files were not found in the official archive."
+          }
+
+      - name: Include Stockfish license and source reference
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          Invoke-WebRequest -Uri "https://raw.githubusercontent.com/official-stockfish/Stockfish/sf_18/Copying.txt" -OutFile .\publish\Stockfish-GPLv3.txt
+          @"
+          Stockfish 18 upstream source (exact release tag):
+          https://github.com/official-stockfish/Stockfish/tree/sf_18
+
+          Stockfish is a separate, unmodified executable distributed under GNU GPL version 3.
+          Engine binary and network files are in the engine folder.
+          "@ | Set-Content -Path .\publish\Stockfish-Source.txt -Encoding utf8
+          Copy-Item .\chess-ai-desktop\README.md .\publish\README-Install.txt
+
+      - name: Package app
+        shell: pwsh
+        run: |
+          Compress-Archive -Path .\publish\* -DestinationPath .\KnightMind-Chess-Windows-x64.zip -Force
+
+      - name: Upload Windows app
+        uses: actions/upload-artifact@v4
+        with:
+          name: KnightMind-Chess-Windows-x64
+          path: .\KnightMind-Chess-Windows-x64.zip
+          if-no-files-found: error
+          retention-days: 30
