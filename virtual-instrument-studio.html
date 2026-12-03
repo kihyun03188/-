@@ -167,15 +167,12 @@ function envelope(gain,start,peak,attack,decay,endTime){
 function pianoSound(midi,at){
  const ac=ensureAudio();if(!ac)return;
  const t=at===undefined?ac.currentTime:at,f=midiFreq(midi);
- const out=ac.createGain();out.gain.value=.75;out.connect(master);
- const osc=ac.createOscillator(),harm=ac.createOscillator(),g1=ac.createGain(),g2=ac.createGain();
+ const osc=ac.createOscillator(),harm=ac.createOscillator(),mix1=ac.createGain(),mix2=ac.createGain(),env=ac.createGain();
  osc.type='triangle';osc.frequency.setValueAtTime(f,t);
  harm.type='sine';harm.frequency.setValueAtTime(f*2.003,t);
- g1.gain.value=.8;g2.gain.value=.16;
- osc.connect(g1);harm.connect(g2);g1.connect(out);g2.connect(out);
- const env=ac.createGain();env.gain.setValueAtTime(.0001,t);env.gain.exponentialRampToValueAtTime(.42,t+.008);env.gain.exponentialRampToValueAtTime(.0001,t+1.35);out.gain.value=1;env.connect(master);
- // Keep the timbre clear by slightly blending the partials with the main output.
- osc.connect(env);harm.connect(env);
+ mix1.gain.value=.8;mix2.gain.value=.16;
+ osc.connect(mix1);harm.connect(mix2);mix1.connect(env);mix2.connect(env);
+ env.gain.setValueAtTime(.0001,t);env.gain.exponentialRampToValueAtTime(.42,t+.008);env.gain.exponentialRampToValueAtTime(.0001,t+1.35);env.connect(master);
  osc.start(t);harm.start(t);osc.stop(t+1.4);harm.stop(t+1.4);
 }
 function guitarNote(midi,at){
