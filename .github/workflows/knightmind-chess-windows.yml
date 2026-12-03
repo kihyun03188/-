@@ -39,11 +39,11 @@ jobs:
           if (-not $engine) { throw "Stockfish executable was not found in the official archive." }
           New-Item -ItemType Directory -Force -Path .\publish\engine | Out-Null
           Copy-Item $engine.FullName .\publish\engine\stockfish.exe
-          Get-ChildItem .\stockfish-download\extracted -Filter *.nnue -Recurse | ForEach-Object {
-            Copy-Item $_.FullName .\publish\engine\
-          }
-          if (-not (Get-ChildItem .\publish\engine -Filter *.nnue)) {
-            throw "Stockfish NNUE network files were not found in the official archive."
+          $networks = Get-ChildItem .\stockfish-download\extracted -Filter *.nnue -Recurse
+          if ($networks) {
+            $networks | ForEach-Object { Copy-Item $_.FullName .\publish\engine\ }
+          } else {
+            Write-Host "Stockfish 18 release executable includes its NNUE network; no separate .nnue files are required."
           }
 
       - name: Include Stockfish license and source reference
