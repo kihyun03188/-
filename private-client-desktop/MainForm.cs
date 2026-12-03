@@ -39,6 +39,8 @@ public sealed class MainForm : Form
     private readonly NotifyIcon trayIcon = new();
     private readonly System.Windows.Forms.Timer clockTimer = new();
     private readonly System.Windows.Forms.Timer countdownTimer = new();
+    private readonly StudioBridgeServer bridgeServer = new();
+    private BridgeForm? bridgeWindow;
 
     private Label timerDisplay = new();
     private Label timerHint = new();
@@ -80,6 +82,7 @@ public sealed class MainForm : Form
         InitTray();
         InitTimers();
         ApplySettingsToControls();
+        bridgeServer.Start();
 
         Shown += (_, _) =>
         {
@@ -299,9 +302,9 @@ public sealed class MainForm : Form
         timerButton.Click += (_, _) => ShowPage("timer");
         quickCard.Controls.Add(timerButton);
 
-        var profileButton = SmallButton("⚙  개인 설정", Color.FromArgb(36, 82, 72));
+        var profileButton = SmallButton("↔  Roblox Studio 실시간 연결", Color.FromArgb(36, 82, 72));
         profileButton.SetBounds(13, 82, 340, 34);
-        profileButton.Click += (_, _) => ShowPage("settings");
+        profileButton.Click += (_, _) => OpenBridgeWindow();
         quickCard.Controls.Add(profileButton);
         page.Controls.Add(quickCard);
 
@@ -652,6 +655,8 @@ public sealed class MainForm : Form
     private void InitTray()
     {
         var menu = new ContextMenuStrip();
+        menu.Items.Add("Roblox Studio 실시간 연결", null, (_, _) => OpenBridgeWindow());
+        menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add("패널 열기 / 숨기기 (F8)", null, (_, _) => ToggleVisibility());
         menu.Items.Add("종료", null, (_, _) => ExitApp());
 
@@ -660,6 +665,18 @@ public sealed class MainForm : Form
         trayIcon.ContextMenuStrip = menu;
         trayIcon.Visible = true;
         trayIcon.DoubleClick += (_, _) => ShowOverlay();
+    }
+
+    private void OpenBridgeWindow()
+    {
+        if (bridgeWindow is null || bridgeWindow.IsDisposed)
+        {
+            bridgeWindow = new BridgeForm(bridgeServer);
+            bridgeWindow.FormClosed += (_, _) => bridgeWindow = null;
+        }
+        bridgeWindow.Show();
+        bridgeWindow.WindowState = FormWindowState.Normal;
+        bridgeWindow.BringToFront();
     }
 
     private void DragWindow(object? sender, MouseEventArgs e)
@@ -703,6 +720,7 @@ public sealed class MainForm : Form
         allowExit = true;
         trayIcon.Visible = false;
         trayIcon.Dispose();
+        bridgeServer.Dispose();
         if (hotkeyRegistered)
         {
             UnregisterHotKey(Handle, HotkeyId);
