@@ -15,28 +15,24 @@
     h2{margin:0 0 8px;font-size:23px}
     p{color:#c3cee0;line-height:1.65}
     a{color:#9dd7ff}
-    .btn{display:inline-block;margin:10px 8px 0 0;padding:13px 18px;border-radius:10px;background:#93e5cb;color:#0c2a23;text-decoration:none;font-weight:800}
+    .notice{border-color:#a66b37;background:#2c241d}
     .secondary{display:inline-block;margin:10px 8px 0 0;padding:10px 14px;border:1px solid #52647f;border-radius:9px;color:#e8f0ff;text-decoration:none}
-    small{color:#9eacc3}
+    small{color:#c6b6a0}
   </style>
 </head>
 <body>
   <main>
     <h1>Projects</h1>
-    <p class="sub">앱과 프로그램을 다운로드하고 소스 코드를 확인하세요.</p>
-    <section class="card">
-      <h2>♟ KnightMind Chess</h2>
-      <p>Stockfish AI와 대결하는 Windows 체스 프로그램입니다. 최신 버전을 만들려면 아래 GitHub Actions에서 <b>Run workflow</b>를 누르세요. 완료되면 GitHub Releases에서 ZIP 파일을 직접 받을 수 있습니다.</p>
-      <a class="btn" href="https://github.com/kihyun03188/-/actions/runs/47227874813">현재 빌드 다운로드</a>
-      <a class="secondary" href="https://github.com/kihyun03188/-/actions/workflows/knightmind-chess-windows.yml">새 빌드 만들기</a>
-      <a class="secondary" href="https://github.com/kihyun03188/-/releases/latest">최신 Release</a>
-      <a class="secondary" href="https://github.com/kihyun03188/-/tree/main/chess-ai-desktop">소스 코드</a>
-      <p><small>현재 빌드는 Actions Artifacts에서 받으며, 다운로드한 ZIP을 먼저 풀고 안의 앱 ZIP을 꺼내 다시 압축 해제하세요.</small></p>
+    <p class="sub">앱과 프로그램의 소스 코드 및 상태를 확인하세요.</p>
+    <section class="card notice">
+      <h2>♟ KnightMind Chess — 배포 일시 중단</h2>
+      <p>Windows 실행 파일에서 멀웨어 경고가 보고되어 확인 중입니다. 기존 실행 파일은 실행하지 말고, 백신에서 격리 또는 삭제해 주세요. 경고를 무시하거나 예외로 등록하지 마세요.</p>
+      <a class="secondary" href="https://github.com/kihyun03188/-/tree/main/chess-ai-desktop">소스 코드 확인</a>
     </section>
     <section class="card">
       <h2>Private Client Companion</h2>
-      <p>브라우저 기반 Companion 앱을 열 수 있습니다.</p>
-      <a class="btn" href="./private-client-app/">앱 열기</a>
+      <p>브라우저 기반 Companion 앱입니다.</p>
+      <a class="secondary" href="./private-client-app/">앱 열기</a>
     </section>
   </main>
 </body>
