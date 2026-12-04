@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-windows:
@@ -72,3 +72,13 @@ jobs:
           path: .\KnightMind-Chess-Windows-x64.zip
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publish downloadable GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: v1.0.${{ github.run_number }}
+        shell: pwsh
+        run: |
+          gh release create $env:RELEASE_TAG .\\KnightMind-Chess-Windows-x64.zip --repo $env:GH_REPO --target $env:GITHUB_SHA --title "KnightMind Chess $env:RELEASE_TAG" --notes "Windows x64 portable build. Extract the ZIP and launch KnightMindChess.exe. Keep the engine folder beside the executable." --latest
+          if ($LASTEXITCODE -ne 0) { throw "GitHub Release publication failed." }
