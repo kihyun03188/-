@@ -16,7 +16,7 @@
     p{color:#c3cee0;line-height:1.65}
     a{color:#9dd7ff}
     .btn{display:inline-block;margin:10px 8px 0 0;padding:13px 18px;border-radius:10px;background:#93e5cb;color:#0c2a23;text-decoration:none;font-weight:800}
-    .secondary{display:inline-block;margin-top:14px;padding:10px 14px;border:1px solid #52647f;border-radius:9px;color:#e8f0ff;text-decoration:none}
+    .secondary{display:inline-block;margin:10px 8px 0 0;padding:10px 14px;border:1px solid #52647f;border-radius:9px;color:#e8f0ff;text-decoration:none}
     small{color:#9eacc3}
   </style>
 </head>
@@ -26,17 +26,18 @@
     <p class="sub">앱과 프로그램을 다운로드하고 소스 코드를 확인하세요.</p>
     <section class="card">
       <h2>♟ KnightMind Chess</h2>
-      <p>Stockfish AI와 대결하는 Windows 체스 프로그램입니다. 압축을 푼 다음 <b>KnightMindChess.exe</b>를 실행하세요. <b>engine</b> 폴더도 같은 위치에 유지해야 합니다.</p>
-      <a class="btn" href="https://github.com/kihyun03188/-/releases/latest/download/KnightMind-Chess-Windows-x64.zip">Windows용 다운로드</a>
-      <a class="secondary" href="https://github.com/kihyun03188/-/releases/latest">모든 버전 보기</a>
-      <a class="secondary" href="./chess-ai-desktop/">소스 코드</a>
+      <p>Stockfish AI와 대결하는 Windows 체스 프로그램입니다. 최신 버전을 만들려면 아래 GitHub Actions에서 <b>Run workflow</b>를 누르세요. 완료되면 GitHub Releases에서 ZIP 파일을 직접 받을 수 있습니다.</p>
+      <a class="btn" href="https://github.com/kihyun03188/-/actions/runs/47227874813">현재 빌드 다운로드</a>
+      <a class="secondary" href="https://github.com/kihyun03188/-/actions/workflows/knightmind-chess-windows.yml">새 빌드 만들기</a>
+      <a class="secondary" href="https://github.com/kihyun03188/-/releases/latest">최신 Release</a>
+      <a class="secondary" href="https://github.com/kihyun03188/-/tree/main/chess-ai-desktop">소스 코드</a>
+      <p><small>현재 빌드는 Actions Artifacts에서 받으며, 다운로드한 ZIP을 먼저 풀고 안의 앱 ZIP을 꺼내 다시 압축 해제하세요.</small></p>
     </section>
     <section class="card">
       <h2>Private Client Companion</h2>
       <p>브라우저 기반 Companion 앱을 열 수 있습니다.</p>
       <a class="btn" href="./private-client-app/">앱 열기</a>
     </section>
-    <p><small>다운로드가 막히면 GitHub 저장소의 Releases에서 최신 버전 파일을 선택하세요.</small></p>
   </main>
 </body>
 </html>
