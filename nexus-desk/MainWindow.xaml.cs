@@ -30,6 +30,7 @@ public partial class MainWindow : Window
     private bool playWhenOpened;
     private bool focusRunning;
     private bool isFullscreen;
+    private bool wallpaperDimmed = true;
     private TimeSpan focusRemaining = TimeSpan.FromMinutes(25);
     private int currentTrackIndex = -1;
     private ulong previousIdle;
@@ -77,6 +78,12 @@ public partial class MainWindow : Window
         else if (e.Key == Key.F11)
         {
             ToggleFullscreen();
+            e.Handled = true;
+        }
+        else if (e.Key == Key.K && Keyboard.Modifiers == ModifierKeys.Control)
+        {
+            CommandBox.Focus();
+            CommandBox.SelectAll();
             e.Handled = true;
         }
         else if (e.Key == Key.Space && Keyboard.Modifiers == ModifierKeys.Control)
@@ -194,7 +201,9 @@ public partial class MainWindow : Window
             settings.YouTubeUrl = YouTubeUrlBox.Text.Trim();
             settings.YouTubeLinks = youtubeLinks.ToList();
             settings.MusicFiles = tracks.ToList();
-            File.WriteAllText(settingsPath, JsonSerializer.Serialize(settings, new JsonSerializerOptions { WriteIndented = true }));
+            string temporaryPath = settingsPath + ".tmp";
+            File.WriteAllText(temporaryPath, JsonSerializer.Serialize(settings, new JsonSerializerOptions { WriteIndented = true }));
+            File.Move(temporaryPath, settingsPath, true);
             if (NotesStatusText is not null)
                 NotesStatusText.Text = "저장됨 · 이 PC에만 보관";
         }
@@ -794,6 +803,17 @@ public partial class MainWindow : Window
     {
         Topmost = true;
         TopmostButton.Content = "PIN ON";
+    }
+
+    private void Background_Click(object sender, RoutedEventArgs e)
+    {
+        wallpaperDimmed = !wallpaperDimmed;
+        WallpaperDimmer.Fill = new SolidColorBrush(
+            Color.FromArgb(wallpaperDimmed ? (byte)0x9A : (byte)0x68, 6, 17, 29));
+        BackgroundButton.Content = wallpaperDimmed ? "배경 강조" : "배경 어둡게";
+        FooterStatusText.Text = wallpaperDimmed
+            ? "배경을 어둡게 조정했어요. 패널이 더 잘 보입니다."
+            : "사이버펑크 도시 배경을 더 선명하게 표시합니다.";
     }
 
     private void Minimize_Click(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
