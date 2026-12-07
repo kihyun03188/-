@@ -23,23 +23,74 @@ jobs:
         with:
           dotnet-version: "8.0.x"
 
+      - name: Check project dependencies
+        shell: pwsh
+        run: |
+          dotnet list .\nexus-desk\NexusDesk.csproj package --vulnerable --include-transitive
+
       - name: Publish self-contained Windows x64 app
         shell: pwsh
         run: |
           dotnet publish .\nexus-desk\NexusDesk.csproj -c Release -r win-x64 --self-contained true /p:PublishSingleFile=false -o .\publish
 
-      - name: Add install guide and SHA256 manifest
+      - name: Add provenance and SHA256 manifest
         shell: pwsh
         run: |
+          $commit = "${{ github.sha }}"
+          $sdk = dotnet --version
+          @(
+            "NEXUS Desk 2.0"
+            "Source commit: $commit"
+            "Target: Windows x64"
+            "Build runner: GitHub Actions windows-latest"
+            ".NET SDK: $sdk"
+            "Third-party NuGet dependencies: none"
+          ) | Set-Content .\publish\BUILD-INFO.txt -Encoding utf8
           Copy-Item .\nexus-desk\README.md .\publish\README-Install.txt
-          $files = Get-ChildItem .\publish -File -Recurse | Get-FileHash -Algorithm SHA256
-          $files | ForEach-Object { "$($_.Hash)  $($_.Path.Substring((Get-Location).Path.Length + 9))" } |
+          $files = Get-ChildItem .\publish -File -Recurse | Sort-Object FullName | Get-FileHash -Algorithm SHA256
+          $files | ForEach-Object { "$($_.Hash)  $([IO.Path]::GetRelativePath((Resolve-Path .\publish).Path, $_.Path))" } |
             Set-Content .\publish\SHA256SUMS.txt -Encoding utf8
 
-      - name: Upload portable app folder
+      - name: Package portable app
+        shell: pwsh
+        run: |
+          Compress-Archive -Path .\publish\* -DestinationPath .\NEXUS-Desk-Windows-x64.zip -CompressionLevel Optimal
+
+      - name: Upload portable app
         uses: actions/upload-artifact@v4
         with:
           name: NEXUS-Desk-Windows-x64
-          path: .\publish\**
+          path: .\NEXUS-Desk-Windows-x64.zip
           if-no-files-found: error
           retention-days: 30
+
+      - name: Submit package to VirusTotal (optional)
+        if: ${{ secrets.VIRUSTOTAL_API_KEY != '' }}
+        shell: pwsh
+        env:
+          VIRUSTOTAL_API_KEY: ${{ secrets.VIRUSTOTAL_API_KEY }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          $file = Get-Item .\NEXUS-Desk-Windows-x64.zip
+          $headers = @{ "x-apikey" = $env:VIRUSTOTAL_API_KEY }
+          $endpoint = "https://www.virustotal.com/api/v3/files"
+          if ($file.Length -gt 32MB) {
+            $upload = Invoke-RestMethod -Method Get -Uri "https://www.virustotal.com/api/v3/files/upload_url" -Headers $headers
+            $endpoint = $upload.data
+          }
+          $submitted = Invoke-RestMethod -Method Post -Uri $endpoint -Headers $headers -Form @{ file = $file }
+          $analysisId = $submitted.data.id
+          Write-Host "VirusTotal analysis ID: $analysisId"
+          $analysis = $null
+          for ($i = 0; $i -lt 30; $i++) {
+            Start-Sleep -Seconds 20
+            $analysis = Invoke-RestMethod -Method Get -Uri "https://www.virustotal.com/api/v3/analyses/$analysisId" -Headers $headers
+            if ($analysis.data.attributes.status -eq "completed") { break }
+          }
+          if ($null -eq $analysis -or $analysis.data.attributes.status -ne "completed") {
+            throw "VirusTotal analysis did not complete within the workflow wait window."
+          }
+          $sha = (Get-FileHash $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+          $stats = $analysis.data.attributes.stats
+          Write-Host "VirusTotal detections: malicious=$($stats.malicious), suspicious=$($stats.suspicious), undetected=$($stats.undetected), harmless=$($stats.harmless)"
+          Write-Host "Report: https://www.virustotal.com/gui/file/$sha"
