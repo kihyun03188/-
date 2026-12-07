@@ -53,7 +53,7 @@ jobs:
             "Target: Windows x64"
             "Build runner: GitHub Actions windows-latest"
             ".NET SDK: $sdk"
-            "Third-party NuGet dependencies: none"
+            "Third-party NuGet dependency: LibreHardwareMonitorLib 0.9.6 (read-only hardware sensors)"
           ) | Set-Content .\publish\BUILD-INFO.txt -Encoding utf8
           Copy-Item .\nexus-desk\README.md .\publish\README-Install.txt
           $files = Get-ChildItem .\publish -File -Recurse | Sort-Object FullName | Get-FileHash -Algorithm SHA256
