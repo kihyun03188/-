@@ -89,6 +89,8 @@
                 <Path Data="M890,680 L930,210 970,680 Z" Fill="#090F1E" Stroke="#FFB15B" StrokeThickness="2" Opacity="0.92"/>
                 <Path Data="M918,315 L944,315 M912,390 L950,390 M905,470 L957,470 M898,555 L964,555"
                       Stroke="#65E7F7" StrokeThickness="3" Opacity="0.78"/>
+                <Ellipse x:Name="Beacon" Canvas.Left="926" Canvas.Top="194" Width="8" Height="18"
+                         Fill="#FFB15B" Opacity="0.65"/>
                 <Path Data="M0,740 C360,675 525,700 760,735 S1330,775 1920,650"
                       Stroke="#FF9D47" StrokeThickness="18" Opacity="0.13" Fill="Transparent"/>
                 <Path Data="M0,740 C360,675 525,700 760,735 S1330,775 1920,650"
