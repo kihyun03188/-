@@ -1,7 +1,7 @@
 <Window x:Class="NexusDesk.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="NEXUS // CYBER DESKTOP" Width="1440" Height="900"
+        Title="NEXUS // NIGHT CITY LIVE DESKTOP" Width="1480" Height="940"
         MinWidth="1080" MinHeight="720" WindowStyle="None"
         ResizeMode="CanResize" Background="#07121C" Foreground="#E1F8FF"
         FontFamily="Segoe UI" FontSize="14" KeyDown="Window_KeyDown"
@@ -111,7 +111,7 @@
                     </Border>
                     <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
                         <TextBlock Text="NEXUS" FontSize="18" FontWeight="Black" Foreground="#D8FBFF"/>
-                        <TextBlock Text="CYBERPUNK CITY INTERFACE  /  NEXUS 2.0" FontSize="9" Foreground="#5EA6B7"/>
+                        <TextBlock Text="NIGHT CITY OS  /  LIVE WALLPAPER ENGINE  /  NEXUS 3.0" FontSize="9" Foreground="#5EA6B7"/>
                     </StackPanel>
                     <Border Margin="24,0,0,0" Padding="10,5" CornerRadius="5" BorderBrush="#246A5B" BorderThickness="1" Background="#0D2A27">
                         <StackPanel Orientation="Horizontal">
@@ -129,6 +129,7 @@
                 </StackPanel>
 
                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="WallpaperToggleButton" Content="라이브 배경 적용" Click="WallpaperToggle_Click" MinWidth="112"/>
                     <Button x:Name="TopmostButton" Content="PIN OFF" Click="Topmost_Click" MinWidth="78"/>
                     <Button x:Name="BackgroundButton" Content="배경 강조" Click="Background_Click" MinWidth="82"/>
                     <Button Content="—" Click="Minimize_Click" Width="42" FontSize="18"/>
@@ -210,6 +211,36 @@
                                 </StackPanel>
                             </Grid>
                             <TextBlock x:Name="SystemDetailText" Text="장치 상태를 불러오는 중..." Foreground="#678A99" FontSize="10" Margin="0,12,0,0"/>
+                            <Grid Margin="0,15,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Margin="0,0,14,0">
+                                    <DockPanel>
+                                        <TextBlock Text="GPU TEMPERATURE" Foreground="#A8C5D0" FontSize="10"/>
+                                        <TextBlock x:Name="GpuTemperatureText" Text="--°C" Foreground="#FFB14A" FontWeight="Bold" DockPanel.Dock="Right"/>
+                                    </DockPanel>
+                                    <ProgressBar x:Name="GpuTemperatureBar" Minimum="0" Maximum="110" Value="0"
+                                                 Foreground="#FFB14A" Margin="0,8,0,0"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1">
+                                    <DockPanel>
+                                        <TextBlock Text="GPU LOAD" Foreground="#A8C5D0" FontSize="10"/>
+                                        <TextBlock x:Name="GpuLoadText" Text="--%" Foreground="#63F4FF" FontWeight="Bold" DockPanel.Dock="Right"/>
+                                    </DockPanel>
+                                    <ProgressBar x:Name="GpuLoadBar" Minimum="0" Maximum="100" Value="0"
+                                                 Foreground="#63F4FF" Margin="0,8,0,0"/>
+                                </StackPanel>
+                            </Grid>
+                            <DockPanel Margin="0,10,0,0">
+                                <TextBlock x:Name="GpuNameText" Text="GPU SENSOR INITIALIZING..." Foreground="#D9F8FF"
+                                           FontSize="10" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock x:Name="CpuTemperatureText" Text="CPU --°C" Foreground="#FF70B5"
+                                           FontSize="10" FontWeight="Bold" DockPanel.Dock="Right" Margin="8,0,0,0"/>
+                            </DockPanel>
+                            <TextBlock x:Name="GpuDetailText" Text="GPU 하드웨어 센서를 확인하는 중..." Foreground="#678A99"
+                                       FontSize="9" TextWrapping="Wrap" Margin="0,5,0,0"/>
                         </StackPanel>
                     </Border>
 

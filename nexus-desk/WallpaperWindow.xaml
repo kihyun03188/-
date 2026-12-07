@@ -1,0 +1,163 @@
+<Window x:Class="NexusDesk.WallpaperWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="NEXUS NIGHT CITY LIVE WALLPAPER"
+        Width="1920" Height="1080"
+        WindowStyle="None" ResizeMode="NoResize"
+        ShowInTaskbar="False" ShowActivated="False"
+        AllowsTransparency="False" Background="#040711"
+        Loaded="WallpaperWindow_Loaded" Closed="WallpaperWindow_Closed">
+    <Window.Resources>
+        <Storyboard x:Key="CityMotion" RepeatBehavior="Forever">
+            <DoubleAnimation Storyboard.TargetName="RainTransform"
+                             Storyboard.TargetProperty="Y"
+                             From="-1080" To="1080" Duration="0:0:7"
+                             RepeatBehavior="Forever"/>
+            <DoubleAnimation Storyboard.TargetName="TrafficTransform"
+                             Storyboard.TargetProperty="X"
+                             From="-1500" To="2100" Duration="0:0:11"
+                             RepeatBehavior="Forever"/>
+            <DoubleAnimation Storyboard.TargetName="HoloSign"
+                             Storyboard.TargetProperty="Opacity"
+                             From="0.68" To="1" Duration="0:0:2.2"
+                             AutoReverse="True" RepeatBehavior="Forever"/>
+            <DoubleAnimation Storyboard.TargetName="Scanline"
+                             Storyboard.TargetProperty="Opacity"
+                             From="0.08" To="0.32" Duration="0:0:3.4"
+                             AutoReverse="True" RepeatBehavior="Forever"/>
+            <DoubleAnimation Storyboard.TargetName="Beacon"
+                             Storyboard.TargetProperty="Opacity"
+                             From="0.25" To="1" Duration="0:0:1.1"
+                             AutoReverse="True" RepeatBehavior="Forever"/>
+        </Storyboard>
+    </Window.Resources>
+
+    <Grid Background="#030711" ClipToBounds="True">
+        <Viewbox Stretch="UniformToFill">
+            <Canvas Width="1920" Height="1080" ClipToBounds="True">
+                <Rectangle Width="1920" Height="1080">
+                    <Rectangle.Fill>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                            <GradientStop Color="#141C38" Offset="0"/>
+                            <GradientStop Color="#24132F" Offset="0.34"/>
+                            <GradientStop Color="#101A2B" Offset="0.68"/>
+                            <GradientStop Color="#030710" Offset="1"/>
+                        </LinearGradientBrush>
+                    </Rectangle.Fill>
+                </Rectangle>
+
+                <Ellipse Canvas.Left="1120" Canvas.Top="90" Width="590" Height="390"
+                         Fill="#55E54B85" Opacity="0.14"/>
+                <Ellipse Canvas.Left="1230" Canvas.Top="120" Width="350" Height="260"
+                         Fill="#4474C9F5" Opacity="0.11"/>
+                <Ellipse Canvas.Left="120" Canvas.Top="260" Width="500" Height="360"
+                         Fill="#44FF9B50" Opacity="0.08"/>
+
+                <Path Data="M0,680 L0,510 75,510 75,395 145,395 145,525 220,525 220,360 302,360 302,470 366,470 366,290 440,290 440,490 520,490 520,355 590,355 590,460 670,460 670,305 748,305 748,485 820,485 820,345 898,345 898,500 980,500 980,270 1060,270 1060,455 1130,455 1130,335 1205,335 1205,485 1280,485 1280,300 1355,300 1355,460 1430,460 1430,245 1510,245 1510,445 1590,445 1590,330 1665,330 1665,500 1740,500 1740,365 1820,365 1820,490 1920,490 1920,760 Z"
+                      Fill="#171B32" Stroke="#51335A" StrokeThickness="2" Opacity="0.96"/>
+                <Path Data="M0,760 L0,590 110,590 110,500 190,500 190,635 280,635 280,480 360,480 360,620 455,620 455,510 540,510 540,640 635,640 635,485 720,485 720,635 820,635 820,505 915,505 915,650 1015,650 1015,490 1100,490 1100,640 1195,640 1195,515 1290,515 1290,650 1380,650 1380,485 1475,485 1475,640 1570,640 1570,510 1660,510 1660,650 1760,650 1760,500 1850,500 1850,625 1920,625 1920,820 Z"
+                      Fill="#0A1425" Stroke="#1C526B" StrokeThickness="1.5"/>
+
+                <Rectangle Canvas.Left="85" Canvas.Top="350" Width="82" Height="320" Fill="#101B2A" Stroke="#426075" StrokeThickness="2"/>
+                <Rectangle Canvas.Left="180" Canvas.Top="430" Width="95" Height="250" Fill="#11182B" Stroke="#593D60" StrokeThickness="2"/>
+                <Rectangle Canvas.Left="330" Canvas.Top="270" Width="105" Height="410" Fill="#121D2D" Stroke="#4F5E76" StrokeThickness="2"/>
+                <Rectangle Canvas.Left="470" Canvas.Top="375" Width="76" Height="305" Fill="#10182A" Stroke="#365B71" StrokeThickness="2"/>
+                <Rectangle Canvas.Left="620" Canvas.Top="320" Width="110" Height="360" Fill="#111A2C" Stroke="#51415D" StrokeThickness="2"/>
+                <Rectangle Canvas.Left="780" Canvas.Top="245" Width="110" Height="435" Fill="#121A2D" Stroke="#3A6578" StrokeThickness="2"/>
+                <Rectangle Canvas.Left="940" Canvas.Top="390" Width="88" Height="290" Fill="#0F1B2D" Stroke="#70415E" StrokeThickness="2"/>
+                <Rectangle Canvas.Left="1080" Canvas.Top="275" Width="125" Height="405" Fill="#121A2E" Stroke="#48617A" StrokeThickness="2"/>
+                <Rectangle Canvas.Left="1260" Canvas.Top="365" Width="95" Height="315" Fill="#101A2A" Stroke="#6A3F67" StrokeThickness="2"/>
+                <Rectangle Canvas.Left="1410" Canvas.Top="210" Width="130" Height="470" Fill="#151B31" Stroke="#4F657E" StrokeThickness="2"/>
+                <Rectangle Canvas.Left="1585" Canvas.Top="335" Width="92" Height="345" Fill="#101A2B" Stroke="#3B7080" StrokeThickness="2"/>
+                <Rectangle Canvas.Left="1735" Canvas.Top="290" Width="104" Height="390" Fill="#12182A" Stroke="#74455E" StrokeThickness="2"/>
+
+                <Canvas Opacity="0.78">
+                    <Path Data="M101,380 L101,650 M119,380 L119,650 M137,380 L137,650 M85,420 L167,420 M85,468 L167,468 M85,516 L167,516 M85,564 L167,564 M85,612 L167,612"
+                          Stroke="#F8A65B" StrokeThickness="2"/>
+                    <Path Data="M350,300 L350,650 M375,300 L375,650 M400,300 L400,650 M330,345 L435,345 M330,395 L435,395 M330,445 L435,445 M330,495 L435,495 M330,545 L435,545 M330,595 L435,595"
+                          Stroke="#61D9F2" StrokeThickness="2"/>
+                    <Path Data="M800,280 L800,650 M830,280 L830,650 M860,280 L860,650 M780,330 L890,330 M780,385 L890,385 M780,440 L890,440 M780,495 L890,495 M780,550 L890,550 M780,605 L890,605"
+                          Stroke="#D66BBA" StrokeThickness="2"/>
+                    <Path Data="M1105,305 L1105,650 M1135,305 L1135,650 M1165,305 L1165,650 M1080,360 L1205,360 M1080,415 L1205,415 M1080,470 L1205,470 M1080,525 L1205,525 M1080,580 L1205,580"
+                          Stroke="#F3A653" StrokeThickness="2"/>
+                    <Path Data="M1438,240 L1438,650 M1470,240 L1470,650 M1502,240 L1502,650 M1410,295 L1540,295 M1410,350 L1540,350 M1410,405 L1540,405 M1410,460 L1540,460 M1410,515 L1540,515 M1410,570 L1540,570"
+                          Stroke="#67DDF2" StrokeThickness="2"/>
+                    <Path Data="M1760,325 L1760,650 M1790,325 L1790,650 M1820,325 L1820,650 M1735,380 L1839,380 M1735,435 L1839,435 M1735,490 L1839,490 M1735,545 L1839,545 M1735,600 L1839,600"
+                          Stroke="#D66BBA" StrokeThickness="2"/>
+                </Canvas>
+
+                <Path Data="M890,680 L930,210 970,680 Z" Fill="#090F1E" Stroke="#FFB15B" StrokeThickness="2" Opacity="0.92"/>
+                <Path Data="M918,315 L944,315 M912,390 L950,390 M905,470 L957,470 M898,555 L964,555"
+                      Stroke="#65E7F7" StrokeThickness="3" Opacity="0.78"/>
+                <Path Data="M0,740 C360,675 525,700 760,735 S1330,775 1920,650"
+                      Stroke="#FF9D47" StrokeThickness="18" Opacity="0.13" Fill="Transparent"/>
+                <Path Data="M0,740 C360,675 525,700 760,735 S1330,775 1920,650"
+                      Stroke="#FFB15B" StrokeThickness="3" Opacity="0.88" Fill="Transparent"/>
+                <Path Data="M0,775 C420,710 620,760 880,780 S1460,800 1920,710"
+                      Stroke="#59DDF5" StrokeThickness="9" Opacity="0.18" Fill="Transparent"/>
+                <Path Data="M0,775 C420,710 620,760 880,780 S1460,800 1920,710"
+                      Stroke="#62E7F4" StrokeThickness="2" Opacity="0.76" Fill="Transparent"/>
+
+                <Border x:Name="HoloSign" Canvas.Left="1335" Canvas.Top="90"
+                        Width="405" Height="145" Background="#C610182C"
+                        BorderBrush="#FFAE57" BorderThickness="2" CornerRadius="4"
+                        Padding="16" Opacity="0.9">
+                    <StackPanel>
+                        <TextBlock Text="AFTER DARK" Foreground="#FFE0B3" FontSize="17" FontWeight="Bold"/>
+                        <TextBlock Text="NIGHT CITY / DISTRICT 09" Foreground="#FF9C4A"
+                                   FontSize="31" FontWeight="Black" Margin="0,2,0,0"/>
+                        <TextBlock Text="MEGABUILDING ACCESS  •  NEON SECTOR"
+                                   Foreground="#A7EEFF" FontSize="12" Margin="2,5,0,0"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Canvas.Left="105" Canvas.Top="130" Padding="12,8"
+                        Background="#A50B1322" BorderBrush="#35596B" BorderThickness="1" CornerRadius="5">
+                    <StackPanel>
+                        <TextBlock Text="NEXUS // CITY NETWORK" Foreground="#9EEBFF" FontSize="11" FontWeight="Bold"/>
+                        <TextBlock Text="LIVE ENVIRONMENT  /  SECTOR 09" Foreground="#8FA9B6" FontSize="9" Margin="0,4,0,0"/>
+                    </StackPanel>
+                </Border>
+
+                <Canvas x:Name="RainLayer" Opacity="0.26" IsHitTestVisible="False">
+                    <Canvas.RenderTransform>
+                        <TranslateTransform x:Name="RainTransform"/>
+                    </Canvas.RenderTransform>
+                    <Path Data="M120,0 L90,150 M250,90 L220,245 M420,0 L390,165 M570,150 L540,310 M720,0 L690,170 M860,80 L830,250 M1010,0 L980,185 M1160,150 L1130,325 M1300,0 L1270,180 M1450,70 L1420,245 M1600,0 L1570,185 M1760,110 L1730,280 M1880,0 L1850,175"
+                          Stroke="#B5EFFF" StrokeThickness="2"/>
+                    <Path Data="M80,340 L55,470 M340,380 L315,520 M610,330 L585,485 M900,370 L875,525 M1190,340 L1165,510 M1480,390 L1455,550 M1770,360 L1745,520"
+                          Stroke="#72CFE8" StrokeThickness="1.5"/>
+                </Canvas>
+
+                <Canvas x:Name="TrafficLayer" Canvas.Top="685" IsHitTestVisible="False">
+                    <Canvas.RenderTransform>
+                        <TranslateTransform x:Name="TrafficTransform"/>
+                    </Canvas.RenderTransform>
+                    <Rectangle Canvas.Left="0" Canvas.Top="8" Width="330" Height="3" Fill="#FFAD52" Opacity="0.95"/>
+                    <Rectangle Canvas.Left="390" Canvas.Top="72" Width="240" Height="2" Fill="#59E8F5" Opacity="0.82"/>
+                    <Rectangle Canvas.Left="720" Canvas.Top="34" Width="420" Height="3" Fill="#FF76BB" Opacity="0.8"/>
+                    <Rectangle Canvas.Left="1240" Canvas.Top="96" Width="280" Height="2" Fill="#FFAD52" Opacity="0.85"/>
+                </Canvas>
+
+                <Rectangle x:Name="Scanline" Canvas.Top="0" Width="1920" Height="4"
+                           Fill="#75E9F6" Opacity="0.16" IsHitTestVisible="False"/>
+                <Rectangle Canvas.Top="840" Width="1920" Height="240" Fill="#030710" Opacity="0.76"/>
+                <Path Data="M0,840 L1920,840" Stroke="#5FDDF1" StrokeThickness="2" Opacity="0.4"/>
+                <Border Canvas.Left="105" Canvas.Top="900" Background="#A20A1320"
+                        BorderBrush="#365769" BorderThickness="1" Padding="14,10" CornerRadius="5">
+                    <StackPanel>
+                        <TextBlock Text="NIGHT CITY / LIVE WALLPAPER" Foreground="#FFB45E" FontSize="12" FontWeight="Bold"/>
+                        <TextBlock Text="RAIN SIMULATION  •  NEON TRAFFIC  •  AMBIENT LIGHT"
+                                   Foreground="#8DB4C1" FontSize="9" Margin="0,4,0,0"/>
+                    </StackPanel>
+                </Border>
+                <StackPanel Canvas.Right="110" Canvas.Top="900">
+                    <TextBlock x:Name="CityClockText" Text="00:00:00" Foreground="#91F0FF"
+                               FontSize="40" FontWeight="Light" TextAlignment="Right"/>
+                    <TextBlock x:Name="CityDateText" Text="MONDAY / 01 JAN 2026" Foreground="#A2B6C3"
+                               FontSize="10" TextAlignment="Right"/>
+                </StackPanel>
+            </Canvas>
+        </Viewbox>
+    </Grid>
+</Window>

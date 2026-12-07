@@ -5,6 +5,7 @@ using System.Linq;
 using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Text.Json;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -20,6 +21,7 @@ public partial class MainWindow : Window
     private readonly string settingsPath;
     private readonly DispatcherTimer uiTimer = new() { Interval = TimeSpan.FromSeconds(1) };
     private readonly DispatcherTimer focusTimer = new() { Interval = TimeSpan.FromSeconds(1) };
+    private readonly HardwareMonitor hardwareMonitor = new();
     private readonly DispatcherTimer notesSaveTimer = new() { Interval = TimeSpan.FromMilliseconds(850) };
     private readonly List<string> tracks = new();
     private readonly List<string> youtubeLinks = new();
@@ -37,6 +39,11 @@ public partial class MainWindow : Window
     private ulong previousKernel;
     private ulong previousUser;
     private bool hasCpuSample;
+    private bool hardwareReadInProgress;
+    private bool isClosing;
+    private bool hardwareMonitorDisposed;
+    private DateTime nextHardwareRefresh = DateTime.MinValue;
+    private WallpaperWindow? liveWallpaper;
 
     public MainWindow()
     {
@@ -57,15 +64,29 @@ public partial class MainWindow : Window
         LoadSettings();
         UpdateDashboard();
         NotesStatusText.Text = "개인 데이터는 이 PC에만 저장됩니다.";
+
+        if (settings.LiveWallpaperEnabled)
+            Dispatcher.BeginInvoke(new Action(() => SetLiveWallpaper(true, false)), DispatcherPriority.Background);
     }
 
     private void Window_Closing(object? sender, System.ComponentModel.CancelEventArgs e)
     {
+        isClosing = true;
         SaveSettings();
         uiTimer.Stop();
         focusTimer.Stop();
         notesSaveTimer.Stop();
         Player.Stop();
+
+        if (liveWallpaper is not null)
+        {
+            var wallpaper = liveWallpaper;
+            liveWallpaper = null;
+            wallpaper.Close();
+        }
+
+        if (!hardwareReadInProgress)
+            DisposeHardwareMonitor();
     }
 
     private void Window_KeyDown(object sender, KeyEventArgs e)
@@ -102,11 +123,93 @@ public partial class MainWindow : Window
                             now.Hour < 12 ? "좋은 아침이에요." :
                             now.Hour < 18 ? "오늘도 차근차근 해봐요." : "편안한 저녁 보내세요.";
         UpdateSystemMetrics();
+        if (!hardwareReadInProgress && now >= nextHardwareRefresh)
+            _ = UpdateHardwareMetricsAsync();
+
         if (!isScrubbing && isPlaying && Player.Source is not null && Player.NaturalDuration.HasTimeSpan)
         {
             PositionSlider.Value = Player.Position.TotalSeconds;
             ElapsedText.Text = FormatTime(Player.Position);
         }
+    }
+
+    private async Task UpdateHardwareMetricsAsync()
+    {
+        if (hardwareReadInProgress || isClosing)
+            return;
+
+        hardwareReadInProgress = true;
+        nextHardwareRefresh = DateTime.Now.AddSeconds(3);
+
+        try
+        {
+            HardwareSnapshot snapshot = await Task.Run(() => hardwareMonitor.Read());
+            if (isClosing)
+                return;
+
+            GpuNameText.Text = string.IsNullOrWhiteSpace(snapshot.GpuName)
+                ? "GPU NOT DETECTED"
+                : snapshot.GpuName;
+
+            GpuTemperatureText.Text = snapshot.GpuTemperatureC.HasValue
+                ? $"{snapshot.GpuTemperatureC.Value:0}°C"
+                : "--°C";
+            GpuTemperatureBar.Value = snapshot.GpuTemperatureC.HasValue
+                ? Math.Clamp(snapshot.GpuTemperatureC.Value, 0, 110)
+                : 0;
+            GpuTemperatureText.Foreground = snapshot.GpuTemperatureC >= 90
+                ? new SolidColorBrush(Color.FromRgb(255, 92, 110))
+                : new SolidColorBrush(Color.FromRgb(255, 177, 74));
+
+            GpuLoadText.Text = snapshot.GpuLoadPercent.HasValue
+                ? $"{snapshot.GpuLoadPercent.Value:0}%"
+                : "--%";
+            GpuLoadBar.Value = Math.Clamp(snapshot.GpuLoadPercent.GetValueOrDefault(), 0, 100);
+
+            CpuTemperatureText.Text = snapshot.CpuTemperatureC.HasValue
+                ? $"CPU {snapshot.CpuTemperatureC.Value:0}°C"
+                : "CPU --°C";
+
+            var details = new List<string>();
+            if (snapshot.GpuHotspotC.HasValue)
+                details.Add($"HOTSPOT {snapshot.GpuHotspotC.Value:0}°C");
+            if (snapshot.GpuCoreClockMhz.HasValue)
+                details.Add($"CORE {snapshot.GpuCoreClockMhz.Value:0} MHz");
+            if (snapshot.GpuFanPercent.HasValue)
+                details.Add($"FAN {snapshot.GpuFanPercent.Value:0}%");
+
+            GpuDetailText.Text = snapshot.GpuTemperatureC.HasValue
+                ? (details.Count > 0 ? string.Join("   ·   ", details) : "실시간 GPU 센서 데이터 · 3초 간격 갱신")
+                : "온도 센서 미지원 또는 접근 제한 · 일부 장치는 센서 권한/드라이버가 필요합니다.";
+        }
+        catch (Exception ex)
+        {
+            if (!isClosing)
+            {
+                GpuNameText.Text = "GPU SENSOR UNAVAILABLE";
+                GpuTemperatureText.Text = "--°C";
+                GpuTemperatureBar.Value = 0;
+                GpuLoadText.Text = "--%";
+                GpuLoadBar.Value = 0;
+                GpuDetailText.Text = $"센서 연결을 사용할 수 없습니다. ({ex.GetType().Name})";
+            }
+        }
+        finally
+        {
+            hardwareReadInProgress = false;
+            if (isClosing)
+                DisposeHardwareMonitor();
+        }
+    }
+
+    private void DisposeHardwareMonitor()
+    {
+        if (hardwareMonitorDisposed)
+            return;
+
+        hardwareMonitorDisposed = true;
+        try { hardwareMonitor.Dispose(); }
+        catch { }
     }
 
     private void UpdateSystemMetrics()
@@ -816,6 +919,83 @@ public partial class MainWindow : Window
             : "사이버펑크 도시 배경을 더 선명하게 표시합니다.";
     }
 
+    private void WallpaperToggle_Click(object sender, RoutedEventArgs e) =>
+        SetLiveWallpaper(liveWallpaper?.IsAttached != true, true);
+
+    private void SetLiveWallpaper(bool enabled, bool persist)
+    {
+        if (enabled)
+        {
+            if (liveWallpaper?.IsAttached == true)
+                return;
+
+            var candidate = new WallpaperWindow();
+            try
+            {
+                candidate.Show();
+                if (!candidate.TryAttachToDesktop(out string reason))
+                {
+                    candidate.Close();
+                    settings.LiveWallpaperEnabled = false;
+                    WallpaperToggleButton.Content = "라이브 배경 적용";
+                    FooterStatusText.Text = "라이브 배경을 연결하지 못했습니다.";
+                    SaveSettings();
+
+                    if (persist)
+                        MessageBox.Show(this,
+                            "Windows 데스크톱 배경 계층에 연결하지 못했습니다.\n\n" + reason +
+                            "\n\n일반 전체 화면 창으로 대신 표시하지는 않았습니다.",
+                            "NEXUS 라이브 배경", MessageBoxButton.OK, MessageBoxImage.Information);
+                    return;
+                }
+
+                liveWallpaper = candidate;
+                candidate.Closed += (_, _) =>
+                {
+                    if (!isClosing)
+                    {
+                        liveWallpaper = null;
+                        settings.LiveWallpaperEnabled = false;
+                        WallpaperToggleButton.Content = "라이브 배경 적용";
+                        FooterStatusText.Text = "라이브 배경이 중지되었습니다.";
+                        SaveSettings();
+                    }
+                };
+
+                WallpaperToggleButton.Content = "라이브 배경 중지";
+                FooterStatusText.Text = "NIGHT CITY LIVE WALLPAPER ACTIVE · 바탕화면 아이콘은 그대로 표시됩니다.";
+                settings.LiveWallpaperEnabled = true;
+                if (persist)
+                    SaveSettings();
+            }
+            catch (Exception ex)
+            {
+                try { candidate.Close(); } catch { }
+                liveWallpaper = null;
+                settings.LiveWallpaperEnabled = false;
+                WallpaperToggleButton.Content = "라이브 배경 적용";
+                FooterStatusText.Text = "라이브 배경 연결 실패";
+                SaveSettings();
+                if (persist)
+                    MessageBox.Show(this, "라이브 배경을 시작하지 못했습니다.\n" + ex.Message,
+                        "NEXUS", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+        }
+        else
+        {
+            var current = liveWallpaper;
+            liveWallpaper = null;
+            if (current is not null)
+                current.Close();
+
+            settings.LiveWallpaperEnabled = false;
+            WallpaperToggleButton.Content = "라이브 배경 적용";
+            FooterStatusText.Text = "라이브 배경을 중지했습니다.";
+            if (persist)
+                SaveSettings();
+        }
+    }
+
     private void Minimize_Click(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
     private void Close_Click(object sender, RoutedEventArgs e) => Close();
 
@@ -884,5 +1064,6 @@ public partial class MainWindow : Window
         public string YouTubeUrl { get; set; } = string.Empty;
         public List<string> YouTubeLinks { get; set; } = new();
         public List<string> MusicFiles { get; set; } = new();
+        public bool LiveWallpaperEnabled { get; set; }
     }
 }

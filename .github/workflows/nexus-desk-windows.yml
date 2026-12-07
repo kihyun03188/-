@@ -48,7 +48,7 @@ jobs:
           $commit = "${{ github.sha }}"
           $sdk = dotnet --version
           @(
-            "NEXUS Desk 2.0"
+            "NEXUS Desk 3.0"
             "Source commit: $commit"
             "Target: Windows x64"
             "Build runner: GitHub Actions windows-latest"

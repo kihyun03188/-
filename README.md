@@ -1,11 +1,10 @@
 # Projects
 
-## NEXUS Desk 2.0 — Cyberpunk City Windows Dashboard
+## NEXUS Desk 3.0 — Night City Live Wallpaper
 
-[Download Windows x64 build (GitHub Actions)](https://github.com/kihyun03188/-/actions/runs/47868714624) · [Source](https://github.com/kihyun03188/-/tree/main/nexus-desk)
+[Latest Windows x64 build (GitHub Actions)](https://github.com/kihyun03188/-/actions/workflows/nexus-desk-windows.yml) · [Source](https://github.com/kihyun03188/-/tree/main/nexus-desk)
 
-A touch-friendly dashboard with a layered neon cyberpunk city background, quick command bar, local audio playback, YouTube Watch History shortcut and saved video URLs, app launcher, CPU/RAM monitor, autosaving notes and focus timer. The build includes provenance and SHA-256 checksums. VirusTotal submission is skipped unless the repository secret is configured. Extract the downloaded artifact and run `NexusDesk.exe` from the extracted folder; keep every file together.
-
+An original animated cyberpunk city wallpaper that sits behind Windows desktop icons, with rain, neon signage and moving light trails. Includes CPU/GPU temperatures and GPU load when sensors are available, plus the existing music, YouTube, app launcher, notes and focus timer. Hardware readings are sensor-backed and display unavailable values honestly; the app does not change GPU clocks or fan settings.
 
 ## KnightMind Chess — Windows build temporarily paused
 
