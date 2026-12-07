@@ -57,8 +57,8 @@
                                    HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
-                        <TextBlock Text="NEXUS" FontSize="18" FontWeight="Black" Foreground="#D8FBFF" CharacterSpacing="180"/>
-                        <TextBlock Text="PERSONAL DESKTOP INTERFACE  /  BUILD 1.0" FontSize="9" Foreground="#5EA6B7" CharacterSpacing="90"/>
+                        <TextBlock Text="NEXUS" FontSize="18" FontWeight="Black" Foreground="#D8FBFF"/>
+                        <TextBlock Text="PERSONAL DESKTOP INTERFACE  /  BUILD 1.0" FontSize="9" Foreground="#5EA6B7"/>
                     </StackPanel>
                     <Border Margin="24,0,0,0" Padding="10,5" CornerRadius="5" BorderBrush="#246A5B" BorderThickness="1" Background="#0D2A27">
                         <StackPanel Orientation="Horizontal">
@@ -98,7 +98,7 @@
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <StackPanel>
-                                <TextBlock Text="GOOD TO SEE YOU, OPERATOR" Foreground="#63F4FF" FontSize="10" FontWeight="Bold" CharacterSpacing="110"/>
+                                <TextBlock Text="GOOD TO SEE YOU, OPERATOR" Foreground="#63F4FF" FontSize="10" FontWeight="Bold"/>
                                 <TextBlock Text="Your space. Your control." FontSize="28" FontWeight="Light" Foreground="#F0FCFF" Margin="0,5,0,2"/>
                                 <TextBlock Text="터치 또는 마우스로 패널을 선택해 기능을 실행하세요." Foreground="#8DAAB7" FontSize="12"/>
                             </StackPanel>
