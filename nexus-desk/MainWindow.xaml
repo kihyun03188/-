@@ -8,7 +8,7 @@
         Loaded="Window_Loaded" Closing="Window_Closing">
     <Window.Resources>
         <Style x:Key="Card" TargetType="{x:Type Border}">
-            <Setter Property="Background" Value="#0C1B28"/>
+            <Setter Property="Background" Value="#D20B1A28"/>
             <Setter Property="BorderBrush" Value="#214A5D"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="CornerRadius" Value="13"/>
@@ -44,8 +44,60 @@
             <RowDefinition Height="*"/>
             <RowDefinition Height="28"/>
         </Grid.RowDefinitions>
+        <Viewbox Grid.RowSpan="4" Stretch="UniformToFill" IsHitTestVisible="False">
+            <Canvas Width="1600" Height="900" ClipToBounds="True">
+                <Rectangle Width="1600" Height="900">
+                    <Rectangle.Fill>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                            <GradientStop Color="#142D48" Offset="0"/>
+                            <GradientStop Color="#091725" Offset="0.48"/>
+                            <GradientStop Color="#030910" Offset="1"/>
+                        </LinearGradientBrush>
+                    </Rectangle.Fill>
+                </Rectangle>
+                <Ellipse Canvas.Left="1040" Canvas.Top="65" Width="390" Height="300" Fill="#163D75A0" Opacity="0.22"/>
+                <Path Data="M0,590 L0,410 80,410 80,340 130,340 130,450 190,450 190,300 245,300 245,380 300,380 300,270 365,270 365,440 420,440 420,330 480,330 480,470 550,470 550,350 610,350 610,425 670,425 670,285 735,285 735,450 800,450 800,335 860,335 860,410 930,410 930,265 1000,265 1000,430 1070,430 1070,300 1135,300 1135,420 1200,420 1200,240 1270,240 1270,405 1340,405 1340,320 1410,320 1410,450 1480,450 1480,350 1540,350 1540,430 1600,430 1600,650 Z" Fill="#102437"/>
+                <Path Data="M0,640 L0,505 95,505 95,440 155,440 155,535 230,535 230,420 300,420 300,550 385,550 385,465 465,465 465,565 540,565 540,435 620,435 620,560 700,560 700,470 790,470 790,575 875,575 875,445 960,445 960,565 1040,565 1040,430 1125,430 1125,565 1210,565 1210,460 1300,460 1300,570 1390,570 1390,455 1480,455 1480,565 1600,565 1600,700 Z" Fill="#0A1A2A"/>
+                <Path Data="M0,615 L1600,615" Stroke="#1A5A72" StrokeThickness="2" Opacity="0.45"/>
+                <Path Data="M-80,715 C280,650 420,655 650,700 S1120,765 1680,635" Stroke="#F34EAB" StrokeThickness="10" Opacity="0.22" Fill="Transparent"/>
+                <Path Data="M-80,715 C280,650 420,655 650,700 S1120,765 1680,635" Stroke="#FF62BD" StrokeThickness="2" Opacity="0.8" Fill="Transparent"/>
+                <Path Data="M-60,750 C320,685 470,700 700,735 S1200,795 1660,680" Stroke="#45DDF6" StrokeThickness="5" Opacity="0.2" Fill="Transparent"/>
+                <Path Data="M-60,750 C320,685 470,700 700,735 S1200,795 1660,680" Stroke="#63F4FF" StrokeThickness="1.5" Opacity="0.8" Fill="Transparent"/>
+                <Rectangle Canvas.Left="1165" Canvas.Top="145" Width="190" Height="112" Fill="#101D37" Stroke="#FF5FB8" StrokeThickness="2" Opacity="0.9"/>
+                <Rectangle Canvas.Left="1174" Canvas.Top="154" Width="172" Height="94" Fill="#392052" Opacity="0.62"/>
+                <TextBlock Canvas.Left="1190" Canvas.Top="169" Text="NIGHT CITY" Foreground="#FF9ED6" FontSize="20" FontWeight="Bold"/>
+                <TextBlock Canvas.Left="1192" Canvas.Top="198" Text="SECTOR 09  /  23:47" Foreground="#9CEEFF" FontSize="10"/>
+                <TextBlock Canvas.Left="1192" Canvas.Top="220" Text="NEON DISTRICT" Foreground="#E9B2FF" FontSize="9"/>
+                <Rectangle Canvas.Left="80" Canvas.Top="245" Width="5" Height="190" Fill="#FF4BAA" Opacity="0.8"/>
+                <Rectangle Canvas.Left="260" Canvas.Top="330" Width="4" Height="155" Fill="#51E8FF" Opacity="0.8"/>
+                <Rectangle Canvas.Left="490" Canvas.Top="360" Width="5" Height="125" Fill="#FF4BAA" Opacity="0.8"/>
+                <Rectangle Canvas.Left="710" Canvas.Top="300" Width="4" Height="180" Fill="#51E8FF" Opacity="0.8"/>
+                <Rectangle Canvas.Left="900" Canvas.Top="280" Width="4" Height="185" Fill="#FF4BAA" Opacity="0.8"/>
+                <Rectangle Canvas.Left="1060" Canvas.Top="330" Width="5" Height="150" Fill="#51E8FF" Opacity="0.8"/>
+                <Rectangle Canvas.Left="1390" Canvas.Top="355" Width="5" Height="140" Fill="#FF4BAA" Opacity="0.8"/>
+                <Rectangle Canvas.Left="1470" Canvas.Top="490" Width="130" Height="4" Fill="#63F4FF" Opacity="0.75"/>
+                <Rectangle Canvas.Left="25" Canvas.Top="530" Width="95" Height="3" Fill="#63F4FF" Opacity="0.65"/>
+                <Rectangle Canvas.Left="350" Canvas.Top="520" Width="75" Height="3" Fill="#FF5FB8" Opacity="0.65"/>
+                <Rectangle Canvas.Left="750" Canvas.Top="515" Width="100" Height="3" Fill="#63F4FF" Opacity="0.65"/>
+                <Rectangle Canvas.Left="1000" Canvas.Top="525" Width="80" Height="3" Fill="#FF5FB8" Opacity="0.65"/>
+                <Path Data="M0,810 L1600,810" Stroke="#27546A" StrokeThickness="1" Opacity="0.5"/>
+                <Path Data="M0,835 L1600,835" Stroke="#1D3D50" StrokeThickness="1" Opacity="0.5"/>
+                <Path Data="M0,860 L1600,860" Stroke="#1D3D50" StrokeThickness="1" Opacity="0.5"/>
+                <Rectangle Canvas.Left="0" Canvas.Top="790" Width="1600" Height="110">
+                    <Rectangle.Fill>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                            <GradientStop Color="#07131E" Offset="0"/>
+                            <GradientStop Color="#03070D" Offset="1"/>
+                        </LinearGradientBrush>
+                    </Rectangle.Fill>
+                </Rectangle>
+                <Path Data="M0,780 L1600,780" Stroke="#3A9AB0" StrokeThickness="2" Opacity="0.38"/>
+                <Path Data="M90,0 L130,900 M330,0 L365,900 M710,0 L680,900 M1050,0 L1085,900 M1460,0 L1430,900" Stroke="#A6EAF4" StrokeThickness="1" Opacity="0.035"/>
+            </Canvas>
+        </Viewbox>
+        <Rectangle x:Name="WallpaperDimmer" Grid.RowSpan="4" Fill="#9A06111D" IsHitTestVisible="False"/>
 
-        <Border Grid.Row="0" Background="#091722" BorderBrush="#28586A" BorderThickness="0,0,0,1" Padding="18,0">
+        <Border Grid.Row="0" Background="#E6091722" BorderBrush="#28586A" BorderThickness="0,0,0,1" Padding="18,0">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
@@ -59,7 +111,7 @@
                     </Border>
                     <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
                         <TextBlock Text="NEXUS" FontSize="18" FontWeight="Black" Foreground="#D8FBFF"/>
-                        <TextBlock Text="PERSONAL DESKTOP INTERFACE  /  BUILD 1.0" FontSize="9" Foreground="#5EA6B7"/>
+                        <TextBlock Text="CYBERPUNK CITY INTERFACE  /  NEXUS 2.0" FontSize="9" Foreground="#5EA6B7"/>
                     </StackPanel>
                     <Border Margin="24,0,0,0" Padding="10,5" CornerRadius="5" BorderBrush="#246A5B" BorderThickness="1" Background="#0D2A27">
                         <StackPanel Orientation="Horizontal">
@@ -78,6 +130,7 @@
 
                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                     <Button x:Name="TopmostButton" Content="PIN OFF" Click="Topmost_Click" MinWidth="78"/>
+                    <Button x:Name="BackgroundButton" Content="배경 강조" Click="Background_Click" MinWidth="82"/>
                     <Button Content="—" Click="Minimize_Click" Width="42" FontSize="18"/>
                     <Button Content="×" Click="Close_Click" Width="42" FontSize="18" Foreground="#FF86B9" BorderBrush="#87415F"/>
                 </StackPanel>
