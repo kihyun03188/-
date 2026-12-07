@@ -1,5 +1,12 @@
 # Projects
 
+## NEXUS Desk — Cyberpunk Windows Dashboard
+
+[Download Windows x64 build (GitHub Actions)](https://github.com/kihyun03188/-/actions/runs/47860743842) · [Source](https://github.com/kihyun03188/-/tree/main/nexus-desk)
+
+Touch-friendly dashboard with local audio playback, YouTube Watch History shortcut and saved video URLs, app launcher, CPU/RAM monitor, notes and focus timer. Extract the downloaded artifact and run `NexusDesk.exe` from the extracted folder; keep every file together.
+
+
 ## KnightMind Chess — Windows build temporarily paused
 
 **Security notice:** A user reported a malware warning when attempting to run the Windows build. Do not run the previously published executable while this report is being investigated. Keep any detected file quarantined or remove it; do not add it to antivirus exclusions or choose "Allow on device".
