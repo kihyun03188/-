@@ -11,6 +11,9 @@ on:
 permissions:
   contents: read
 
+env:
+  VIRUSTOTAL_API_KEY: ${{ secrets.VIRUSTOTAL_API_KEY }}
+
 jobs:
   build-windows:
     runs-on: windows-latest
@@ -65,10 +68,8 @@ jobs:
           retention-days: 30
 
       - name: Submit package to VirusTotal (optional)
-        if: ${{ secrets.VIRUSTOTAL_API_KEY != '' }}
+        if: ${{ env.VIRUSTOTAL_API_KEY != '' }}
         shell: pwsh
-        env:
-          VIRUSTOTAL_API_KEY: ${{ secrets.VIRUSTOTAL_API_KEY }}
         run: |
           $ErrorActionPreference = "Stop"
           $file = Get-Item .\NEXUS-Desk-Windows-x64.zip
