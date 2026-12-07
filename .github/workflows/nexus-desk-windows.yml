@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "nexus-desk/**"
+      - "global.json"
       - ".github/workflows/nexus-desk-windows.yml"
   workflow_dispatch:
 
