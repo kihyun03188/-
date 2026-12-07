@@ -151,6 +151,6 @@ public sealed record HardwareSnapshot(
     double? GpuTemperatureC,
     double? GpuHotspotC,
     double? GpuLoadPercent,
-    double? GpuFanPercent,
+    double? GpuFanRpm,
     double? GpuCoreClockMhz,
     double? CpuTemperatureC);

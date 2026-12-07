@@ -175,8 +175,8 @@ public partial class MainWindow : Window
                 details.Add($"HOTSPOT {snapshot.GpuHotspotC.Value:0}°C");
             if (snapshot.GpuCoreClockMhz.HasValue)
                 details.Add($"CORE {snapshot.GpuCoreClockMhz.Value:0} MHz");
-            if (snapshot.GpuFanPercent.HasValue)
-                details.Add($"FAN {snapshot.GpuFanPercent.Value:0}%");
+            if (snapshot.GpuFanRpm.HasValue)
+                details.Add($"FAN {snapshot.GpuFanRpm.Value:0} RPM");
 
             GpuDetailText.Text = snapshot.GpuTemperatureC.HasValue
                 ? (details.Count > 0 ? string.Join("   ·   ", details) : "실시간 GPU 센서 데이터 · 3초 간격 갱신")
