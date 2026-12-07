@@ -1,6 +1,7 @@
 using Microsoft.Win32;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Text.Json;
@@ -19,7 +20,9 @@ public partial class MainWindow : Window
     private readonly string settingsPath;
     private readonly DispatcherTimer uiTimer = new() { Interval = TimeSpan.FromSeconds(1) };
     private readonly DispatcherTimer focusTimer = new() { Interval = TimeSpan.FromSeconds(1) };
+    private readonly DispatcherTimer notesSaveTimer = new() { Interval = TimeSpan.FromMilliseconds(850) };
     private readonly List<string> tracks = new();
+    private readonly List<string> youtubeLinks = new();
     private UserSettings settings = new();
     private bool isChangingPlaylist;
     private bool isScrubbing;
@@ -42,6 +45,7 @@ public partial class MainWindow : Window
         Player.Volume = VolumeSlider.Value / 100.0;
         uiTimer.Tick += (_, _) => UpdateDashboard();
         focusTimer.Tick += (_, _) => TickFocus();
+        notesSaveTimer.Tick += (_, _) => { notesSaveTimer.Stop(); SaveSettings(); };
         uiTimer.Start();
         UpdateDashboard();
         UpdateFocusDisplay();
@@ -59,6 +63,7 @@ public partial class MainWindow : Window
         SaveSettings();
         uiTimer.Stop();
         focusTimer.Stop();
+        notesSaveTimer.Stop();
         Player.Stop();
     }
 
@@ -85,8 +90,16 @@ public partial class MainWindow : Window
     {
         var now = DateTime.Now;
         ClockText.Text = now.ToString("HH:mm:ss", CultureInfo.InvariantCulture);
-        DateText.Text = now.ToString("dddd / dd MMM yyyy", CultureInfo.InvariantCulture).ToUpperInvariant();
+        DateText.Text = now.ToString("yyyy.MM.dd dddd", new CultureInfo("ko-KR"));
+        GreetingText.Text = now.Hour < 6 ? "늦은 시간에도 함께할게요." :
+                            now.Hour < 12 ? "좋은 아침이에요." :
+                            now.Hour < 18 ? "오늘도 차근차근 해봐요." : "편안한 저녁 보내세요.";
         UpdateSystemMetrics();
+        if (!isScrubbing && isPlaying && Player.Source is not null && Player.NaturalDuration.HasTimeSpan)
+        {
+            PositionSlider.Value = Player.Position.TotalSeconds;
+            ElapsedText.Text = FormatTime(Player.Position);
+        }
     }
 
     private void UpdateSystemMetrics()
@@ -145,6 +158,16 @@ public partial class MainWindow : Window
 
             NotesBox.Text = settings.Notes ?? string.Empty;
             YouTubeUrlBox.Text = settings.YouTubeUrl ?? string.Empty;
+            foreach (string link in settings.YouTubeLinks ?? new List<string>())
+            {
+                if (TryNormalizeYouTubeUrl(link, out var validLink) &&
+                    !youtubeLinks.Contains(validLink.ToString(), StringComparer.OrdinalIgnoreCase))
+                    youtubeLinks.Add(validLink.ToString());
+            }
+            if (TryNormalizeYouTubeUrl(settings.YouTubeUrl ?? string.Empty, out var legacyLink) &&
+                !youtubeLinks.Contains(legacyLink.ToString(), StringComparer.OrdinalIgnoreCase))
+                youtubeLinks.Add(legacyLink.ToString());
+            RefreshYouTubeLinks();
 
             foreach (string path in settings.MusicFiles ?? new List<string>())
             {
@@ -169,6 +192,7 @@ public partial class MainWindow : Window
             Directory.CreateDirectory(dataDirectory);
             settings.Notes = NotesBox.Text;
             settings.YouTubeUrl = YouTubeUrlBox.Text.Trim();
+            settings.YouTubeLinks = youtubeLinks.ToList();
             settings.MusicFiles = tracks.ToList();
             File.WriteAllText(settingsPath, JsonSerializer.Serialize(settings, new JsonSerializerOptions { WriteIndented = true }));
             if (NotesStatusText is not null)
@@ -183,8 +207,11 @@ public partial class MainWindow : Window
 
     private void NotesBox_TextChanged(object sender, TextChangedEventArgs e)
     {
-        if (NotesStatusText is not null)
-            NotesStatusText.Text = "변경 사항 있음 · SAVE NOTES를 눌러 저장";
+        if (NotesStatusText is null)
+            return;
+        NotesStatusText.Text = "저장 중…";
+        notesSaveTimer.Stop();
+        notesSaveTimer.Start();
     }
 
     private void SaveNotes_Click(object sender, RoutedEventArgs e) => SaveSettings();
@@ -345,6 +372,44 @@ public partial class MainWindow : Window
         PlayTrack((currentTrackIndex + 1) % tracks.Count);
     }
 
+    private void RemoveTrack_Click(object sender, RoutedEventArgs e)
+    {
+        int index = PlaylistList.SelectedIndex;
+        if (index < 0 || index >= tracks.Count)
+        {
+            TrackInfoText.Text = "삭제할 곡을 먼저 선택해 주세요.";
+            return;
+        }
+
+        bool removingCurrent = index == currentTrackIndex;
+        if (removingCurrent)
+        {
+            Player.Stop();
+            Player.Source = null;
+            isPlaying = false;
+            playWhenOpened = false;
+            currentTrackIndex = -1;
+        }
+        else if (index < currentTrackIndex)
+        {
+            currentTrackIndex--;
+        }
+
+        string removed = Path.GetFileNameWithoutExtension(tracks[index]);
+        tracks.RemoveAt(index);
+        RefreshPlaylist();
+        if (removingCurrent)
+        {
+            TrackTitleText.Text = "재생할 음악을 추가하세요";
+            PlayPauseButton.Content = "▶ PLAY";
+            PositionSlider.Value = 0;
+            ElapsedText.Text = "00:00";
+            DurationText.Text = "00:00";
+        }
+        TrackInfoText.Text = $"'{removed}' 곡을 재생목록에서 삭제했어요.";
+        SaveSettings();
+    }
+
     private void ClearPlaylist_Click(object sender, RoutedEventArgs e)
     {
         Player.Stop();
@@ -394,6 +459,76 @@ public partial class MainWindow : Window
         OpenExternalUrl("https://www.youtube.com/feed/history");
     }
 
+    private void RefreshYouTubeLinks()
+    {
+        YouTubeLinksList.Items.Clear();
+        foreach (string link in youtubeLinks)
+            YouTubeLinksList.Items.Add(GetYouTubeLinkLabel(link));
+    }
+
+    private static string GetYouTubeLinkLabel(string link)
+    {
+        if (!Uri.TryCreate(link, UriKind.Absolute, out var uri))
+            return "YouTube 영상";
+
+        string id = uri.Host.Equals("youtu.be", StringComparison.OrdinalIgnoreCase)
+            ? uri.AbsolutePath.Trim('/')
+            : string.Empty;
+
+        if (id.Length == 0)
+        {
+            foreach (string part in uri.Query.TrimStart('?').Split('&', StringSplitOptions.RemoveEmptyEntries))
+            {
+                string[] pair = part.Split('=', 2);
+                if (pair.Length == 2 && Uri.UnescapeDataString(pair[0]) == "v")
+                {
+                    id = Uri.UnescapeDataString(pair[1]);
+                    break;
+                }
+            }
+        }
+
+        if (id.Length == 0)
+            id = uri.AbsolutePath.Trim('/');
+        if (id.Length > 18)
+            id = id[..18] + "…";
+        return string.IsNullOrWhiteSpace(id) ? "YouTube 영상" : $"YouTube  ·  {id}";
+    }
+
+    private void YouTubeLinksList_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+    {
+        OpenSelectedYouTubeLink();
+    }
+
+    private void RemoveYouTubeLink_Click(object sender, RoutedEventArgs e)
+    {
+        int index = YouTubeLinksList.SelectedIndex;
+        if (index < 0 || index >= youtubeLinks.Count)
+        {
+            FooterStatusText.Text = "삭제할 영상 링크를 먼저 선택해 주세요.";
+            return;
+        }
+
+        youtubeLinks.RemoveAt(index);
+        RefreshYouTubeLinks();
+        SaveSettings();
+        FooterStatusText.Text = "영상 링크를 목록에서 삭제했어요.";
+    }
+
+    private void OpenSelectedYouTubeLink()
+    {
+        int index = YouTubeLinksList.SelectedIndex;
+        if (index >= 0 && index < youtubeLinks.Count)
+        {
+            OpenExternalUrl(youtubeLinks[index]);
+            FooterStatusText.Text = "저장한 YouTube 영상을 브라우저에서 열었어요.";
+        }
+        else
+        {
+            ResumeYouTube_Click(this, new RoutedEventArgs());
+        }
+    }
+
     private void YouTube_Click(object sender, RoutedEventArgs e) => OpenExternalUrl("https://www.youtube.com/");
     private void YouTubeMusic_Click(object sender, RoutedEventArgs e) => OpenExternalUrl("https://music.youtube.com/");
     private void Browser_Click(object sender, RoutedEventArgs e) => OpenExternalUrl("https://www.google.com/");
@@ -402,18 +537,32 @@ public partial class MainWindow : Window
     {
         if (!TryGetYouTubeUrl(out var url))
         {
-            MessageBox.Show(this, "YouTube 영상 주소를 입력해 주세요. (youtube.com 또는 youtu.be)", "NEXUS",
+            MessageBox.Show(this, "youtube.com 또는 youtu.be 영상 주소를 입력해 주세요.", "NEXUS",
                 MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
 
         YouTubeUrlBox.Text = url.ToString();
+        if (!youtubeLinks.Contains(url.ToString(), StringComparer.OrdinalIgnoreCase))
+        {
+            youtubeLinks.Add(url.ToString());
+            if (youtubeLinks.Count > 25)
+                youtubeLinks.RemoveAt(0);
+        }
+        RefreshYouTubeLinks();
+        YouTubeLinksList.SelectedIndex = youtubeLinks.Count - 1;
         SaveSettings();
-        FooterStatusText.Text = "YOUTUBE LINK SAVED LOCALLY";
+        FooterStatusText.Text = "영상 링크를 이 PC에 저장했어요.";
     }
 
     private void ResumeYouTube_Click(object sender, RoutedEventArgs e)
     {
+        if (YouTubeLinksList.SelectedIndex >= 0 && YouTubeLinksList.SelectedIndex < youtubeLinks.Count)
+        {
+            OpenSelectedYouTubeLink();
+            return;
+        }
+
         if (!TryGetYouTubeUrl(out var url))
         {
             YouTubeHistory_Click(sender, e);
@@ -422,10 +571,12 @@ public partial class MainWindow : Window
         OpenExternalUrl(url.ToString());
     }
 
-    private bool TryGetYouTubeUrl(out Uri uri)
+    private bool TryGetYouTubeUrl(out Uri uri) =>
+        TryNormalizeYouTubeUrl(YouTubeUrlBox.Text.Trim(), out uri);
+
+    private static bool TryNormalizeYouTubeUrl(string input, out Uri uri)
     {
         uri = new Uri("https://www.youtube.com/");
-        string input = YouTubeUrlBox.Text.Trim();
         if (!Uri.TryCreate(input, UriKind.Absolute, out var candidate) || candidate.Scheme != Uri.UriSchemeHttps)
             return false;
 
@@ -449,6 +600,106 @@ public partial class MainWindow : Window
             MessageBox.Show(this, "브라우저를 열지 못했습니다.\n" + ex.Message, "NEXUS",
                 MessageBoxButton.OK, MessageBoxImage.Warning);
         }
+    }
+
+    private void CommandBox_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter)
+        {
+            RunCommand();
+            e.Handled = true;
+        }
+    }
+
+    private void CommandRun_Click(object sender, RoutedEventArgs e) => RunCommand();
+
+    private void CommandHelp_Click(object sender, RoutedEventArgs e)
+    {
+        MessageBox.Show(this,
+            "사용할 수 있는 명령 예시\n\n" +
+            "• 유튜브 / 시청 기록\n" +
+            "• 유튜브 뮤직\n" +
+            "• 음악 재생 / 음악 정지 / 음악 다음 / 음악 이전\n" +
+            "• 메모 / 메모장\n" +
+            "• 탐색기 / 계산기 / 설정\n" +
+            "• 브라우저\n" +
+            "• 검색 고양이 사진\n" +
+            "• 전체 화면 / 항상 위 / 최소화\n" +
+            "• 집중 타이머 시작",
+            "NEXUS 빠른 명령", MessageBoxButton.OK, MessageBoxImage.Information);
+    }
+
+    private void RunCommand()
+    {
+        string command = CommandBox.Text.Trim().ToLowerInvariant();
+        if (string.IsNullOrWhiteSpace(command))
+            return;
+
+        if (command.StartsWith("검색 ") || command.StartsWith("search "))
+        {
+            string query = command[(command.IndexOf(' ') + 1)..].Trim();
+            if (query.Length > 0)
+            {
+                OpenExternalUrl("https://www.google.com/search?q=" + Uri.EscapeDataString(query));
+                FooterStatusText.Text = $"'{query}' 검색 결과를 브라우저에서 열었어요.";
+            }
+            return;
+        }
+
+        if (command.Contains("유튜브 뮤직") || command.Contains("youtube music"))
+            YouTubeMusic_Click(this, new RoutedEventArgs());
+        else if (command.Contains("시청 기록") || command.Contains("이어보기") || command.Contains("watch history"))
+            YouTubeHistory_Click(this, new RoutedEventArgs());
+        else if (command.Contains("유튜브") || command.Contains("youtube"))
+            YouTube_Click(this, new RoutedEventArgs());
+        else if (command.Contains("음악") || command.Contains("music"))
+        {
+            if (command.Contains("정지") || command.Contains("멈춤") || command.Contains("pause"))
+            {
+                if (isPlaying) TogglePlayback();
+            }
+            else if (command.Contains("다음")) NextTrack_Click(this, new RoutedEventArgs());
+            else if (command.Contains("이전")) PreviousTrack_Click(this, new RoutedEventArgs());
+            else if (!isPlaying) TogglePlayback();
+            FooterStatusText.Text = "음악 플레이어 명령을 실행했어요.";
+        }
+        else if (command.Contains("메모장") || command.Contains("notepad"))
+            Notepad_Click(this, new RoutedEventArgs());
+        else if (command.Contains("메모") || command.Contains("note"))
+        {
+            NotesBox.Focus();
+            FooterStatusText.Text = "메모 입력란으로 이동했어요.";
+        }
+        else if (command.Contains("탐색기") || command.Contains("파일") || command.Contains("explorer"))
+            Explorer_Click(this, new RoutedEventArgs());
+        else if (command.Contains("계산기") || command.Contains("calculator") || command.Contains("calc"))
+            Calculator_Click(this, new RoutedEventArgs());
+        else if (command.Contains("설정") || command.Contains("settings"))
+            Settings_Click(this, new RoutedEventArgs());
+        else if (command.Contains("브라우저") || command.Contains("인터넷") || command.Contains("browser"))
+            Browser_Click(this, new RoutedEventArgs());
+        else if (command.Contains("전체 화면") || command.Contains("fullscreen"))
+            ToggleFullscreen();
+        else if (command.Contains("항상 위") || command.Contains("고정"))
+            PinOn_Click(this, new RoutedEventArgs());
+        else if (command.Contains("최소화") || command.Contains("바탕화면"))
+            Minimize_Click(this, new RoutedEventArgs());
+        else if (command.Contains("타이머") || command.Contains("집중"))
+            FocusStart_Click(this, new RoutedEventArgs());
+        else
+        {
+            FooterStatusText.Text = "명령을 찾지 못했어요. 도움말에서 가능한 명령을 확인해 주세요.";
+            return;
+        }
+
+        CommandBox.SelectAll();
+        CommandBox.Focus();
+    }
+
+    private void Header_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (e.LeftButton == MouseButtonState.Pressed && WindowState != WindowState.Maximized)
+            DragMove();
     }
 
     private void Explorer_Click(object sender, RoutedEventArgs e) => LaunchApp("explorer.exe");
@@ -611,6 +862,7 @@ public partial class MainWindow : Window
     {
         public string Notes { get; set; } = string.Empty;
         public string YouTubeUrl { get; set; } = string.Empty;
+        public List<string> YouTubeLinks { get; set; } = new();
         public List<string> MusicFiles { get; set; } = new();
     }
 }
