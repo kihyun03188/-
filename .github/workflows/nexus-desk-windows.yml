@@ -1,0 +1,45 @@
+name: Build NEXUS Desk (Windows)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "nexus-desk/**"
+      - ".github/workflows/nexus-desk-windows.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Publish self-contained Windows x64 app
+        shell: pwsh
+        run: |
+          dotnet publish .\nexus-desk\NexusDesk.csproj -c Release -r win-x64 --self-contained true /p:PublishSingleFile=false -o .\publish
+
+      - name: Add install guide and SHA256 manifest
+        shell: pwsh
+        run: |
+          Copy-Item .\nexus-desk\README.md .\publish\README-Install.txt
+          $files = Get-ChildItem .\publish -File -Recurse | Get-FileHash -Algorithm SHA256
+          $files | ForEach-Object { "$($_.Hash)  $($_.Path.Substring((Get-Location).Path.Length + 9))" } |
+            Set-Content .\publish\SHA256SUMS.txt -Encoding utf8
+
+      - name: Upload portable app folder
+        uses: actions/upload-artifact@v4
+        with:
+          name: NEXUS-Desk-Windows-x64
+          path: .\publish\**
+          if-no-files-found: error
+          retention-days: 30
