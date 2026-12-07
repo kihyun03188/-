@@ -1,5 +1,6 @@
 using Microsoft.Win32;
 using System.Diagnostics;
+using System.IO;
 using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Text.Json;
@@ -24,7 +25,6 @@ public partial class MainWindow : Window
     private bool isScrubbing;
     private bool isPlaying;
     private bool playWhenOpened;
-    private bool notesDirty;
     private bool focusRunning;
     private bool isFullscreen;
     private TimeSpan focusRemaining = TimeSpan.FromMinutes(25);
@@ -171,7 +171,6 @@ public partial class MainWindow : Window
             settings.YouTubeUrl = YouTubeUrlBox.Text.Trim();
             settings.MusicFiles = tracks.ToList();
             File.WriteAllText(settingsPath, JsonSerializer.Serialize(settings, new JsonSerializerOptions { WriteIndented = true }));
-            notesDirty = false;
             if (NotesStatusText is not null)
                 NotesStatusText.Text = "저장됨 · 이 PC에만 보관";
         }
@@ -184,7 +183,6 @@ public partial class MainWindow : Window
 
     private void NotesBox_TextChanged(object sender, TextChangedEventArgs e)
     {
-        notesDirty = true;
         if (NotesStatusText is not null)
             NotesStatusText.Text = "변경 사항 있음 · SAVE NOTES를 눌러 저장";
     }
