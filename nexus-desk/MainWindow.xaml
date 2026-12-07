@@ -40,6 +40,7 @@
 
         <Grid.RowDefinitions>
             <RowDefinition Height="68"/>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="28"/>
         </Grid.RowDefinitions>
@@ -51,7 +52,7 @@
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Background="Transparent" Cursor="SizeAll" MouseLeftButtonDown="Header_MouseLeftButtonDown">
                     <Border Width="34" Height="34" CornerRadius="9" Background="#113848" BorderBrush="#63F4FF" BorderThickness="1">
                         <TextBlock Text="N" Foreground="#63F4FF" FontSize="22" FontWeight="Black"
                                    HorizontalAlignment="Center" VerticalAlignment="Center"/>
@@ -83,7 +84,29 @@
             </Grid>
         </Border>
 
-        <Grid Grid.Row="1" Margin="14,12,14,6">
+        <Border Grid.Row="1" Margin="14,10,14,2" Background="#0B1B28" BorderBrush="#214A5D" BorderThickness="1" CornerRadius="11" Padding="12,7">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="4,0,12,0">
+                    <TextBlock Text="⌘" Foreground="#63F4FF" FontSize="19" Margin="0,0,8,0"/>
+                    <StackPanel>
+                        <TextBlock Text="빠른 명령" Foreground="#DFFBFF" FontWeight="Bold" FontSize="12"/>
+                        <TextBlock Text="원하는 작업을 입력하세요" Foreground="#7194A3" FontSize="9"/>
+                    </StackPanel>
+                </StackPanel>
+                <TextBox x:Name="CommandBox" Grid.Column="1" Height="40" VerticalContentAlignment="Center"
+                         ToolTip="예: 유튜브 시청 기록, 음악 재생, 계산기, 검색 고양이"/>
+                <Button Grid.Column="2" Content="실행 ↵" Click="CommandRun_Click" MinWidth="88" Margin="7,2,4,2"/>
+                <Button Grid.Column="3" Content="도움말" Click="CommandHelp_Click" MinWidth="72" Margin="4,2"/>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="2" Margin="14,8,14,6">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="1.15*"/>
                 <ColumnDefinition Width="0.95*"/>
@@ -98,9 +121,9 @@
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <StackPanel>
-                                <TextBlock Text="GOOD TO SEE YOU, OPERATOR" Foreground="#63F4FF" FontSize="10" FontWeight="Bold"/>
-                                <TextBlock Text="Your space. Your control." FontSize="28" FontWeight="Light" Foreground="#F0FCFF" Margin="0,5,0,2"/>
-                                <TextBlock Text="터치 또는 마우스로 패널을 선택해 기능을 실행하세요." Foreground="#8DAAB7" FontSize="12"/>
+                                <TextBlock Text="NEXUS PERSONAL ASSISTANT" Foreground="#63F4FF" FontSize="10" FontWeight="Bold"/>
+                                <TextBlock x:Name="GreetingText" Text="오늘도 편하게 시작해요." FontSize="27" FontWeight="Light" Foreground="#F0FCFF" Margin="0,5,0,2"/>
+                                <TextBlock Text="자주 쓰는 기능을 한곳에 모았어요. 버튼을 누르거나 위의 빠른 명령을 사용하세요." Foreground="#8DAAB7" FontSize="12" TextWrapping="Wrap"/>
                             </StackPanel>
                             <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right">
                                 <TextBlock Text="NEXUS CORE" Foreground="#739EAD" FontSize="9" HorizontalAlignment="Right"/>
@@ -111,7 +134,7 @@
 
                     <Border Style="{StaticResource Card}">
                         <StackPanel>
-                            <TextBlock Text="LIVE SYSTEM MONITOR" Style="{StaticResource SectionTitle}"/>
+                            <TextBlock Text="내 PC 상태" Style="{StaticResource SectionTitle}"/>
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
@@ -139,17 +162,17 @@
 
                     <Border Style="{StaticResource Card}">
                         <StackPanel>
-                            <TextBlock Text="QUICK ACCESS / APP LAUNCHER" Style="{StaticResource SectionTitle}"/>
+                            <TextBlock Text="자주 사용하는 앱" Style="{StaticResource SectionTitle}"/>
                             <UniformGrid Columns="4">
-                                <Button Content="▣  EXPLORER" Click="Explorer_Click" MinHeight="54"/>
-                                <Button Content="⌨  NOTEPAD" Click="Notepad_Click" MinHeight="54"/>
-                                <Button Content="▦  CALCULATOR" Click="Calculator_Click" MinHeight="54"/>
-                                <Button Content="⚙  SETTINGS" Click="Settings_Click" MinHeight="54"/>
+                                <Button Content="📁  파일 탐색기" Click="Explorer_Click" MinHeight="54"/>
+                                <Button Content="✎  메모장" Click="Notepad_Click" MinHeight="54"/>
+                                <Button Content="▦  계산기" Click="Calculator_Click" MinHeight="54"/>
+                                <Button Content="⚙  Windows 설정" Click="Settings_Click" MinHeight="54"/>
                             </UniformGrid>
                             <UniformGrid Columns="3" Margin="0,7,0,0">
-                                <Button Content="YOUTUBE" Click="YouTube_Click"/>
-                                <Button Content="YOUTUBE MUSIC" Click="YouTubeMusic_Click"/>
-                                <Button Content="BROWSER" Click="Browser_Click"/>
+                                <Button Content="YouTube" Click="YouTube_Click"/>
+                                <Button Content="YouTube Music" Click="YouTubeMusic_Click"/>
+                                <Button Content="웹 브라우저" Click="Browser_Click"/>
                             </UniformGrid>
                         </StackPanel>
                     </Border>
@@ -157,8 +180,11 @@
                     <Border Style="{StaticResource Card}">
                         <StackPanel>
                             <DockPanel LastChildFill="False">
-                                <TextBlock Text="AUDIO DECK / LOCAL MUSIC" Style="{StaticResource SectionTitle}" DockPanel.Dock="Left"/>
-                                <Button Content="＋ ADD TRACKS" Click="AddTracks_Click" DockPanel.Dock="Right" Margin="0,-6,0,8"/>
+                                <TextBlock Text="내 음악 플레이어" Style="{StaticResource SectionTitle}" DockPanel.Dock="Left"/>
+                                <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+                                    <Button Content="곡 추가" Click="AddTracks_Click" Margin="2,-6,2,8"/>
+                                    <Button Content="선택 삭제" Click="RemoveTrack_Click" Margin="2,-6,2,8"/>
+                                </StackPanel>
                             </DockPanel>
                             <MediaElement x:Name="Player" Width="1" Height="1" Opacity="0"
                                           LoadedBehavior="Manual" UnloadedBehavior="Stop"
@@ -207,21 +233,24 @@
                 <StackPanel>
                     <Border Style="{StaticResource Card}">
                         <StackPanel>
-                            <TextBlock Text="VIDEO CONTINUITY / YOUTUBE" Style="{StaticResource SectionTitle}"/>
-                            <TextBlock Text="계정 시청 기록에서 마지막으로 보던 영상을 이어 보세요." Foreground="#9CB5C0" TextWrapping="Wrap" FontSize="12"/>
-                            <Button Content="↗ OPEN YOUTUBE WATCH HISTORY" Click="YouTubeHistory_Click" MinHeight="46" Margin="0,10,0,8"/>
-                            <TextBlock Text="저장한 영상 링크" Foreground="#7FA3B2" FontSize="11" Margin="0,3,0,5"/>
+                            <TextBlock Text="YouTube 이어보기" Style="{StaticResource SectionTitle}"/>
+                            <TextBlock Text="최근 시청한 영상은 계정 기록에서, 자주 보는 영상은 아래 저장 목록에서 열 수 있어요." Foreground="#9CB5C0" TextWrapping="Wrap" FontSize="12"/>
+                            <Button Content="▶ YouTube 시청 기록 열기" Click="YouTubeHistory_Click" MinHeight="44" Margin="0,10,0,8"/>
+                            <TextBlock Text="영상 주소를 저장해 두면 다음에도 바로 열 수 있어요." Foreground="#7FA3B2" FontSize="11" Margin="0,3,0,5"/>
                             <TextBox x:Name="YouTubeUrlBox" Height="38" VerticalContentAlignment="Center"
                                      ToolTip="YouTube 영상 URL을 붙여 넣으세요."/>
                             <Grid Margin="0,5,0,0">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
-                                <Button Content="SAVE LINK" Click="SaveYouTubeLink_Click"/>
-                                <Button Grid.Column="1" Content="▶ RESUME VIDEO" Click="ResumeYouTube_Click"/>
+                                <Button Content="주소 저장" Click="SaveYouTubeLink_Click"/>
+                                <Button Grid.Column="1" Content="선택한 영상 열기" Click="ResumeYouTube_Click"/>
                             </Grid>
-                            <TextBlock Text="※ 시청 기록은 로그인한 YouTube 페이지에서 직접 선택합니다. 앱은 계정 비밀번호나 기록을 읽지 않습니다."
+                            <ListBox x:Name="YouTubeLinksList" Height="92" Margin="0,8,0,0"
+                                     MouseDoubleClick="YouTubeLinksList_MouseDoubleClick"/>
+                            <Button Content="선택한 링크 삭제" Click="RemoveYouTubeLink_Click" HorizontalAlignment="Right"/>
+                            <TextBlock Text="시청 기록은 브라우저에서 직접 확인합니다. 앱이 Google 계정이나 비밀번호를 읽지는 않아요."
                                        Foreground="#6D8D9A" FontSize="10" TextWrapping="Wrap" Margin="2,8,2,0"/>
                         </StackPanel>
                     </Border>
@@ -229,13 +258,13 @@
                     <Border Style="{StaticResource Card}">
                         <StackPanel>
                             <DockPanel>
-                                <TextBlock Text="MEMORY BANK / QUICK NOTES" Style="{StaticResource SectionTitle}" DockPanel.Dock="Left"/>
+                                <TextBlock Text="내 메모" Style="{StaticResource SectionTitle}" DockPanel.Dock="Left"/>
                                 <TextBlock Text="LOCAL" Foreground="#FF70B5" FontSize="9" FontWeight="Bold" DockPanel.Dock="Right"/>
                             </DockPanel>
-                            <TextBox x:Name="NotesBox" Height="190" AcceptsReturn="True" TextWrapping="Wrap"
+                            <TextBox x:Name="NotesBox" Height="150" AcceptsReturn="True" TextWrapping="Wrap"
                                      VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Top"
                                      TextChanged="NotesBox_TextChanged"
-                                     ToolTip="메모를 입력하세요. 이 PC에 저장됩니다."/>
+                                     ToolTip="메모를 입력하면 잠시 후 자동 저장됩니다."/>
                             <DockPanel Margin="0,8,0,0">
                                 <TextBlock x:Name="NotesStatusText" Text="이 PC에 저장됩니다." Foreground="#6D8D9A" FontSize="10" VerticalAlignment="Center"/>
                                 <Button Content="SAVE NOTES" Click="SaveNotes_Click" DockPanel.Dock="Right"/>
@@ -245,41 +274,41 @@
 
                     <Border Style="{StaticResource Card}">
                         <StackPanel>
-                            <TextBlock Text="FOCUS PROTOCOL / TIMER" Style="{StaticResource SectionTitle}"/>
+                            <TextBlock Text="집중 타이머" Style="{StaticResource SectionTitle}"/>
                             <TextBlock x:Name="FocusTimeText" Text="25:00" FontSize="42" FontWeight="Light"
                                        Foreground="#FF70B5" HorizontalAlignment="Center" Margin="0,2,0,4"/>
-                            <TextBlock x:Name="FocusStatusText" Text="READY WHEN YOU ARE" Foreground="#829EAA"
+                            <TextBlock x:Name="FocusStatusText" Text="준비되면 시작을 눌러 주세요." Foreground="#829EAA"
                                        FontSize="10" HorizontalAlignment="Center" Margin="0,0,0,8"/>
                             <UniformGrid Columns="3">
-                                <Button Content="START" Click="FocusStart_Click"/>
-                                <Button Content="PAUSE" Click="FocusPause_Click"/>
-                                <Button Content="RESET" Click="FocusReset_Click"/>
+                                <Button Content="시작" Click="FocusStart_Click"/>
+                                <Button Content="일시 정지" Click="FocusPause_Click"/>
+                                <Button Content="초기화" Click="FocusReset_Click"/>
                             </UniformGrid>
                             <UniformGrid Columns="3" Margin="0,5,0,0">
-                                <Button Content="15 MIN" Click="Focus15_Click"/>
-                                <Button Content="25 MIN" Click="Focus25_Click"/>
-                                <Button Content="45 MIN" Click="Focus45_Click"/>
+                                <Button Content="15분" Click="Focus15_Click"/>
+                                <Button Content="25분" Click="Focus25_Click"/>
+                                <Button Content="45분" Click="Focus45_Click"/>
                             </UniformGrid>
                         </StackPanel>
                     </Border>
 
                     <Border Style="{StaticResource Card}">
                         <StackPanel>
-                            <TextBlock Text="DESKTOP CONTROL" Style="{StaticResource SectionTitle}"/>
+                            <TextBlock Text="화면과 창 설정" Style="{StaticResource SectionTitle}"/>
                             <UniformGrid Columns="2">
-                                <Button Content="PIN ON TOP" Click="PinOn_Click"/>
-                                <Button Content="BACK TO DESKTOP" Click="Minimize_Click"/>
-                                <Button Content="FULLSCREEN / F11" Click="Fullscreen_Click"/>
-                                <Button Content="EXIT NEXUS" Click="Close_Click" Foreground="#FF9BC5"/>
+                                <Button Content="항상 위에 고정" Click="PinOn_Click"/>
+                                <Button Content="작업표시줄로 최소화" Click="Minimize_Click"/>
+                                <Button Content="전체 화면 전환" Click="Fullscreen_Click"/>
+                                <Button Content="앱 종료" Click="Close_Click" Foreground="#FF9BC5"/>
                             </UniformGrid>
-                            <TextBlock Text="F11: 전체 화면 전환    ESC: 최소화" Foreground="#698996" FontSize="10" Margin="2,9,0,0"/>
+                            <TextBlock Text="F11 전체 화면 · ESC 최소화 · Ctrl + Space 음악 재생/정지" Foreground="#698996" FontSize="10" Margin="2,9,0,0" TextWrapping="Wrap"/>
                         </StackPanel>
                     </Border>
                 </StackPanel>
             </ScrollViewer>
         </Grid>
 
-        <Border Grid.Row="2" Background="#071019" BorderBrush="#1C3B4A" BorderThickness="0,1,0,0" Padding="16,0">
+        <Border Grid.Row="3" Background="#071019" BorderBrush="#1C3B4A" BorderThickness="0,1,0,0" Padding="16,0">
             <DockPanel LastChildFill="False" VerticalAlignment="Center">
                 <TextBlock Text="NEXUS DESKTOP INTERFACE" Foreground="#477987" FontSize="9" DockPanel.Dock="Left"/>
                 <TextBlock x:Name="FooterStatusText" Text="LOCAL MODE  /  NO ACCOUNT ACCESS" Foreground="#477987" FontSize="9" DockPanel.Dock="Right"/>
